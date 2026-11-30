@@ -45,6 +45,7 @@ export function DeliveryTimeInput({ defaultStart, defaultEnd }: Props) {
           return (
             <button
               key={p.label}
+              aria-pressed={isActive}
               type="button"
               onClick={() => applyPreset(p.start, p.end)}
               className={`px-3 py-1.5 text-xs font-medium rounded-md border transition-colors ${
@@ -66,7 +67,7 @@ export function DeliveryTimeInput({ defaultStart, defaultEnd }: Props) {
       <div className="flex items-center gap-2">
         <input
           type="time"
-          name="delivery_time_start"
+          name="delivery_time_start" aria-label="お届け希望時間の開始"
           value={start}
           onChange={(e) => setStart(e.target.value)}
           className="input w-32 text-sm"
@@ -74,7 +75,7 @@ export function DeliveryTimeInput({ defaultStart, defaultEnd }: Props) {
         <span className="text-gray-400 text-sm">〜</span>
         <input
           type="time"
-          name="delivery_time_end"
+          name="delivery_time_end" aria-label="お届け希望時間の終了"
           value={end}
           onChange={(e) => setEnd(e.target.value)}
           className="input w-32 text-sm"

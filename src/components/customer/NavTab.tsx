@@ -16,7 +16,8 @@ export function NavTab({ href, label, exact = false }: NavTabProps) {
   return (
     <Link
       href={href}
-      className={`py-3 text-sm font-medium border-b-2 transition-colors ${
+      aria-current={isActive ? "page" : undefined}
+      className={`min-h-11 inline-flex items-center py-3 text-sm font-medium border-b-2 transition-colors ${
         isActive
           ? "text-brand-700 border-brand-600"
           : "text-gray-500 border-transparent hover:text-gray-700 hover:border-gray-300"

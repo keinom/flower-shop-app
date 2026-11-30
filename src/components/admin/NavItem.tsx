@@ -24,7 +24,8 @@ export function NavItem({ href, label, icon, exact = false, badge: badgeProp, ma
   return (
     <Link
       href={href}
-      className={`flex items-center gap-2.5 mx-2 px-3 py-2.5 rounded-lg text-sm transition-all ${
+      aria-current={isActive ? "page" : undefined}
+      className={`min-h-11 flex items-center gap-2.5 mx-2 px-3 py-2.5 rounded-lg text-sm transition-all ${
         isActive
           ? "bg-brand-100 text-brand-800 font-semibold shadow-sm"
           : "text-gray-600 hover:bg-gray-100 hover:text-gray-900"

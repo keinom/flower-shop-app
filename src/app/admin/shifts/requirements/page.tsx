@@ -73,20 +73,20 @@ export default async function ShiftRequirementsPage({ searchParams }: Props) {
           <div className="space-y-3">
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div>
-                <label className="text-xs font-semibold text-sky-600 block mb-1">午前 開始</label>
+                <label htmlFor="am_start" className="text-xs font-semibold text-sky-600 block mb-1">午前 開始</label>
                 <input
                   type="time"
-                  name="am_start"
+                  id="am_start" name="am_start"
                   defaultValue={amStart}
                   className="input text-sm"
                   required
                 />
               </div>
               <div>
-                <label className="text-xs font-semibold text-sky-600 block mb-1">午前 終了</label>
+                <label htmlFor="am_end" className="text-xs font-semibold text-sky-600 block mb-1">午前 終了</label>
                 <input
                   type="time"
-                  name="am_end"
+                  id="am_end" name="am_end"
                   defaultValue={amEnd}
                   className="input text-sm"
                   required
@@ -95,20 +95,20 @@ export default async function ShiftRequirementsPage({ searchParams }: Props) {
             </div>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div>
-                <label className="text-xs font-semibold text-amber-600 block mb-1">午後 開始</label>
+                <label htmlFor="pm_start" className="text-xs font-semibold text-amber-600 block mb-1">午後 開始</label>
                 <input
                   type="time"
-                  name="pm_start"
+                  id="pm_start" name="pm_start"
                   defaultValue={pmStart}
                   className="input text-sm"
                   required
                 />
               </div>
               <div>
-                <label className="text-xs font-semibold text-amber-600 block mb-1">午後 終了</label>
+                <label htmlFor="pm_end" className="text-xs font-semibold text-amber-600 block mb-1">午後 終了</label>
                 <input
                   type="time"
-                  name="pm_end"
+                  id="pm_end" name="pm_end"
                   defaultValue={pmEnd}
                   className="input text-sm"
                   required
@@ -140,7 +140,7 @@ export default async function ShiftRequirementsPage({ searchParams }: Props) {
                 <div>
                   <input
                     type="number"
-                    name={`am_${dow}`}
+                    name={`am_${dow}`} aria-label={`${label} 午前の必要人数`}
                     defaultValue={req.am}
                     min={0}
                     max={20}
@@ -150,7 +150,7 @@ export default async function ShiftRequirementsPage({ searchParams }: Props) {
                 <div>
                   <input
                     type="number"
-                    name={`pm_${dow}`}
+                    name={`pm_${dow}`} aria-label={`${label} 午後の必要人数`}
                     defaultValue={req.pm}
                     min={0}
                     max={20}

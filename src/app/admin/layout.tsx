@@ -26,7 +26,8 @@ export default async function AdminLayout({
 
   return (
     <MailBadgeProvider initialCount={unhandledMailCount}>
-    <div className="min-h-screen flex flex-col">
+    <div className="app-shell min-h-screen flex flex-col">
+      <a href="#main-content" className="skip-link">本文へ移動</a>
       {/* ── トップナビゲーション ── */}
       <header
         className="flex-shrink-0 text-white"
@@ -118,7 +119,8 @@ export default async function AdminLayout({
       <div className="flex flex-1 overflow-hidden">
         {/* ── サイドバー（タブレット以上のみ表示） ── */}
         <nav
-          className="hidden md:flex w-52 flex-shrink-0 flex-col"
+          aria-label="管理メニュー"
+          className="hidden md:flex w-56 flex-shrink-0 flex-col"
           style={{
             background: "#fafaf9",
             borderRight: "1px solid #e5e7eb",
@@ -165,8 +167,8 @@ export default async function AdminLayout({
         </nav>
 
         {/* ── メインコンテンツ ── */}
-        <main className="flex-1 overflow-auto" style={{ background: "#f5f4f2" }}>
-          <div className="max-w-6xl mx-auto px-3 py-4 sm:px-6 sm:py-6">
+        <main id="main-content" tabIndex={-1} className="min-w-0 flex-1" style={{ background: "#f5f4f2" }}>
+          <div className="app-content max-w-7xl mx-auto px-4 py-5 sm:px-7 sm:py-8">
             {children}
           </div>
         </main>

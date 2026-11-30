@@ -20,6 +20,8 @@ const stubRouter = { push() {}, replace() {}, refresh() {}, back() {}, forward()
 const renderToStaticMarkup = (el: ReactElement) =>
   render(<AppRouterContext.Provider value={stubRouter}>{el}</AppRouterContext.Provider>);
 
+import { ContactEmailField } from "../src/components/ui/ContactEmailField";
+import { AutoGrowTextarea } from "../src/components/ui/AutoGrowTextarea";
 import { SubmitButton } from "../src/components/ui/SubmitButton";
 import { DuplicateCustomerWarning } from "../src/components/admin/DuplicateCustomerWarning";
 import { CustomerCreateForm } from "../src/components/admin/CustomerCreateForm";
@@ -148,6 +150,35 @@ t("顧客の注文作成フォーム: 冪等キー hidden・送信ボタン", ()
   );
   assert.ok(h.includes(hidden));
   assert.match(h, /<button[^>]*type="submit"[^>]*>注文を送信する</);
+});
+
+
+console.log("連絡先の誤入力防止・長い顧客名");
+t("未入力のメールは空で送信され、初期表示に自動入力対象を置かない", () => {
+  const h = renderToStaticMarkup(<ContactEmailField id="email" name="email" />);
+  assert.match(h, /type="hidden" name="email" value=""/);
+  assert.doesNotMatch(h, /type="email"/);
+  assert.match(h, /入力する/);
+});
+t("保存済みメールを編集しなければ、その値を維持して送信する", () => {
+  const h = renderToStaticMarkup(<ContactEmailField id="email" name="email" defaultValue="saved@example.com" />);
+  assert.match(h, /type="hidden" name="email" value="saved@example.com"/);
+  assert.match(h, /変更する/);
+});
+t("顧客選択から渡されるメール値を送信対象に反映する", () => {
+  const h = renderToStaticMarkup(<ContactEmailField id="email" name="email" value="selected@example.com" />);
+  assert.match(h, /type="hidden" name="email" value="selected@example.com"/);
+});
+t("アカウント発行を選ぶ前は資格情報を送信対象に含めない", () => {
+  const h = renderToStaticMarkup(<CustomerCreateForm idempotencyKey={KEY} />);
+  assert.doesNotMatch(h, /name="account_email"|name="account_password"|type="password"/);
+  assert.match(h, /name="create_account"/);
+});
+t("長い名称と改行を切り捨てずに描画・送信できる", () => {
+  const name = "検証株式会社\n営業統括本部 法人営業部\n" + "長い部署名".repeat(30);
+  const h = renderToStaticMarkup(<AutoGrowTextarea name="name" defaultValue={name} />);
+  assert.ok(h.includes(name));
+  assert.match(h, /rows="3"/);
 });
 
 console.log("R1 対象フォームが共通コンポーネントを使っている（コード検査）");

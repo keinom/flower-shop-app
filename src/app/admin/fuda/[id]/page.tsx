@@ -58,7 +58,7 @@ export default async function FudaDetailPage({ params }: Props) {
         <Link href="/admin/fuda" className="text-sm text-gray-500 hover:text-gray-700">
           ← 立て札一覧
         </Link>
-        <h1 className="text-xl font-bold text-gray-900 truncate max-w-sm">
+        <h1 className="text-xl font-bold text-gray-900 break-words min-w-0">
           {doc.file_name}
         </h1>
         {!doc.ocr_done && (

@@ -204,7 +204,7 @@ export default async function FudaListPage({ searchParams }: Props) {
         <input type="hidden" name="searched" value="1" />
         <input
           type="text"
-          name="q"
+          name="q" aria-label="宛名・差出人・用途・全文で検索"
           defaultValue={q}
           placeholder="宛名・差出人・用途・全文で検索（スペース区切りでAND検索）"
           className="input flex-1"

@@ -1,5 +1,7 @@
 "use client";
 
+import { AutoGrowTextarea } from "./AutoGrowTextarea";
+
 import { useState } from "react";
 import { PostalCodeInput } from "@/components/ui/PostalCodeInput";
 
@@ -57,10 +59,10 @@ export function PostalCodeAutoFill({
         <label className="label" htmlFor={addressName}>
           住所
         </label>
-        <input
+        <AutoGrowTextarea
+          rows={2}
           id={addressName}
           name={addressName}
-          type="text"
           value={address}
           onChange={(e) => setAddress(e.target.value)}
           placeholder={addressPlaceholder}

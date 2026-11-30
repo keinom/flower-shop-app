@@ -144,7 +144,7 @@ export default async function MailPage({ searchParams }: MailPageProps) {
           {statusParam && <input type="hidden" name="status" value={statusParam} />}
           <input
             type="search"
-            name="q"
+            name="q" aria-label="件名・送信者名・アドレスで検索"
             defaultValue={query.q}
             placeholder="件名・送信者名・アドレスで検索"
             className="input"

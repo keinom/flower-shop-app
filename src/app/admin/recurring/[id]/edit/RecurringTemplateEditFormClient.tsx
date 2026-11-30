@@ -1,5 +1,7 @@
 "use client";
 
+import { AutoGrowTextarea } from "@/components/ui/AutoGrowTextarea";
+
 import { useState, useRef, useEffect } from "react";
 import Link from "next/link";
 import { RecurrenceRuleInput } from "@/components/admin/RecurrenceRuleInput";
@@ -311,7 +313,7 @@ export function RecurringTemplateEditFormClient({
           <label htmlFor="delivery_name" className="label">
             お届け先名 <span className="text-red-500">*</span>
           </label>
-          <textarea
+          <AutoGrowTextarea
             id="delivery_name"
             name="delivery_name"
             required
@@ -319,8 +321,7 @@ export function RecurringTemplateEditFormClient({
             onChange={(e) => setDeliveryName(e.target.value)}
             placeholder="例: 株式会社○○ 総務部&#10;組織で複数行表示したい場合は改行で区切ってください"
             className="input"
-            rows={1}
-            style={{ resize: "vertical", minHeight: "2.5rem" }}
+            rows={3}
           />
         </div>
 
@@ -328,10 +329,10 @@ export function RecurringTemplateEditFormClient({
           <label htmlFor="delivery_address" className="label">
             お届け先住所
           </label>
-          <input
+          <AutoGrowTextarea rows={2}
             id="delivery_address"
             name="delivery_address"
-            type="text"
+
             value={deliveryAddress}
             onChange={(e) => setDeliveryAddress(e.target.value)}
             placeholder="例: 東京都千代田区1-1-1 ○○ビル1F"
@@ -361,7 +362,7 @@ export function RecurringTemplateEditFormClient({
             <input
               id="delivery_email"
               name="delivery_email"
-              type="email"
+              type="email" autoComplete="off" autoCapitalize="none" spellCheck={false}
               value={deliveryEmail}
               onChange={(e) => setDeliveryEmail(e.target.value)}
               placeholder="example@example.com"
@@ -462,7 +463,7 @@ export function RecurringTemplateEditFormClient({
       </section>
 
       {/* ── 送信 ── */}
-      <div className="flex gap-3">
+      <div className="form-actions">
         <SubmitButton className="btn-primary px-8" pendingText="更新中...">
           テンプレートを更新する
         </SubmitButton>

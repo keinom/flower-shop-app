@@ -1,5 +1,7 @@
 "use client";
 
+import { AutoGrowTextarea } from "@/components/ui/AutoGrowTextarea";
+
 import { useState } from "react";
 import Link from "next/link";
 import { ORDER_PURPOSES } from "@/lib/constants";
@@ -97,15 +99,14 @@ export function AdminOrderEditClient({
           <label htmlFor="print_sender_name" className="label">
             印刷用 送り主名 <span className="text-gray-400 text-xs font-normal ml-1">（任意・ギフト納品書のみ）</span>
           </label>
-          <textarea
+          <AutoGrowTextarea
             id="print_sender_name"
             name="print_sender_name"
             value={printSenderName}
             onChange={(e) => setPrintSenderName(e.target.value)}
             placeholder="ギフト納品書の「贈り主」欄に印字する名前を上書きする場合のみ入力"
             className="input"
-            rows={1}
-            style={{ resize: "vertical", minHeight: "2.5rem" }}
+            rows={3}
           />
           <p className="text-xs text-gray-400 mt-1">
             空欄の場合は上の顧客名がそのまま「贈り主」として印字されます。顧客紐付けには影響しません。改行（Enter）で複数行も可。
@@ -121,15 +122,14 @@ export function AdminOrderEditClient({
           <label htmlFor="delivery_name" className="label">
             お届け先名 <span className="text-red-500">*</span>
           </label>
-          <textarea
+          <AutoGrowTextarea
             id="delivery_name"
             name="delivery_name"
             required
             value={deliveryName}
             onChange={(e) => setDeliveryName(e.target.value)}
             className="input"
-            rows={1}
-            style={{ resize: "vertical", minHeight: "2.5rem" }}
+            rows={3}
           />
           <p className="text-xs text-gray-400 mt-1">
             組織宛で納品書を複数行表示したい場合は、改行（Enter）で区切れます。
@@ -149,10 +149,10 @@ export function AdminOrderEditClient({
 
         <div>
           <label htmlFor="delivery_address" className="label">お届け先住所</label>
-          <input
+          <AutoGrowTextarea rows={2}
             id="delivery_address"
             name="delivery_address"
-            type="text"
+
             value={deliveryAddress}
             onChange={(e) => setDeliveryAddress(e.target.value)}
             placeholder="例: 東京都千代田区1-1-1 ○○ビル1F"
@@ -177,7 +177,7 @@ export function AdminOrderEditClient({
             <input
               id="delivery_email"
               name="delivery_email"
-              type="email"
+              type="email" autoComplete="off" autoCapitalize="none" spellCheck={false}
               value={deliveryEmail}
               onChange={(e) => setDeliveryEmail(e.target.value)}
               className="input"
@@ -309,10 +309,8 @@ export function AdminOrderEditClient({
         </div>
       </section>
 
-      {/* ── 合計バー ── */}
-      <OrderTotalBar itemsTotal={itemsTotal} shippingFee={shippingFee} />
-
-      <div className="flex gap-3">
+      <div className="form-actions">
+        <OrderTotalBar itemsTotal={itemsTotal} shippingFee={shippingFee} />
         <SubmitButton className="btn-primary px-8" pendingText="保存中...">変更を保存する</SubmitButton>
         <Link href={`/admin/orders/${orderId}`} className="btn-secondary">キャンセル</Link>
       </div>

@@ -71,21 +71,21 @@ export default async function InvoiceEditPage({ params, searchParams }: Props) {
         <div className="card p-5 space-y-4">
           <h2 className="text-sm font-semibold text-gray-700 border-b pb-2">基本情報</h2>
           <div>
-            <label className="label">支払期限</label>
+            <label htmlFor="due_date" className="label">支払期限</label>
             <input
               type="date"
-              name="due_date"
+              id="due_date" name="due_date"
               defaultValue={inv.due_date ?? ""}
               className="input w-48"
             />
           </div>
           <div>
-            <label className="label">
+            <label htmlFor="remarks" className="label">
               備考
               <span className="text-gray-400 text-xs font-normal ml-1">（任意）</span>
             </label>
             <textarea
-              name="remarks"
+              id="remarks" name="remarks"
               defaultValue={inv.remarks ?? ""}
               rows={3}
               className="input"
@@ -122,17 +122,17 @@ export default async function InvoiceEditPage({ params, searchParams }: Props) {
                     <label className="label text-xs">品名・内容</label>
                     <input
                       type="text"
-                      name="item_description"
+                      name="item_description" aria-label={`明細 ${idx + 1} の品名・内容`}
                       defaultValue={item.description ?? ""}
                       className="input text-sm"
                     />
                   </div>
-                  <div className="grid grid-cols-3 gap-2 sm:gap-3">
+                  <div className="grid grid-cols-1 sm:grid-cols-3 gap-2 sm:gap-3">
                     <div>
                       <label className="label text-xs">数量</label>
                       <input
                         type="number"
-                        name="item_quantity"
+                        name="item_quantity" aria-label={`明細 ${idx + 1} の数量`}
                         defaultValue={item.quantity}
                         min={1}
                         className="input text-sm"
@@ -142,7 +142,7 @@ export default async function InvoiceEditPage({ params, searchParams }: Props) {
                       <label className="label text-xs">単価（税抜）</label>
                       <input
                         type="number"
-                        name="item_unit_price"
+                        name="item_unit_price" aria-label={`明細 ${idx + 1} の単価（税抜）`}
                         defaultValue={item.unit_price}
                         min={0}
                         className="input text-sm"
@@ -152,7 +152,7 @@ export default async function InvoiceEditPage({ params, searchParams }: Props) {
                       <label className="label text-xs">税率（%）</label>
                       <input
                         type="number"
-                        name="item_tax_rate"
+                        name="item_tax_rate" aria-label={`明細 ${idx + 1} の税率（%）`}
                         defaultValue={item.tax_rate ?? 10}
                         min={0}
                         max={100}
@@ -171,7 +171,7 @@ export default async function InvoiceEditPage({ params, searchParams }: Props) {
         </div>
 
         {/* ボタン */}
-        <div className="flex gap-3">
+        <div className="form-actions">
           <SubmitButton className="btn-primary px-8" pendingText="保存中...">
             保存する
           </SubmitButton>

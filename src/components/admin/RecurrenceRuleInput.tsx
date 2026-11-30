@@ -119,10 +119,10 @@ export function RecurrenceRuleInput({
 
       {/* Type tabs */}
       <div className="flex flex-wrap gap-2">
-        <button type="button" className={tabClass('weekly')} onClick={() => setType('weekly')}>毎週</button>
-        <button type="button" className={tabClass('monthly_date')} onClick={() => setType('monthly_date')}>毎月（日付）</button>
-        <button type="button" className={tabClass('monthly_weekday')} onClick={() => setType('monthly_weekday')}>毎月（曜日）</button>
-        <button type="button" className={tabClass('interval')} onClick={() => setType('interval')}>N日ごと</button>
+        <button type="button" aria-pressed={type === 'weekly'} className={tabClass('weekly')} onClick={() => setType('weekly')}>毎週</button>
+        <button type="button" aria-pressed={type === 'monthly_date'} className={tabClass('monthly_date')} onClick={() => setType('monthly_date')}>毎月（日付）</button>
+        <button type="button" aria-pressed={type === 'monthly_weekday'} className={tabClass('monthly_weekday')} onClick={() => setType('monthly_weekday')}>毎月（曜日）</button>
+        <button type="button" aria-pressed={type === 'interval'} className={tabClass('interval')} onClick={() => setType('interval')}>N日ごと</button>
       </div>
 
       {/* Type-specific inputs */}
@@ -133,6 +133,8 @@ export function RecurrenceRuleInput({
             {[1,2,3,4,5,6,0].map(d => (
               <button
                 key={d}
+                aria-pressed={weeklyDays.includes(d)}
+                aria-label={`${DAY_NAMES[d]}曜日`}
                 type="button"
                 onClick={() => toggleWeekday(d)}
                 className={`w-10 h-10 rounded-full text-sm font-semibold transition-all ${
@@ -154,7 +156,7 @@ export function RecurrenceRuleInput({
           <div className="flex items-center gap-2">
             <input
               type="number" min={1} max={31}
-              value={monthlyDay}
+              aria-label="毎月の日付" value={monthlyDay}
               onChange={e => setMonthlyDay(parseInt(e.target.value) || 1)}
               className="input w-24"
             />
@@ -169,7 +171,7 @@ export function RecurrenceRuleInput({
           <div>
             <label className="label">週</label>
             <select
-              value={monthlyWeek}
+              aria-label="毎月の週" value={monthlyWeek}
               onChange={e => setMonthlyWeek(parseInt(e.target.value))}
               className="input w-28"
             >
@@ -183,7 +185,7 @@ export function RecurrenceRuleInput({
           <div>
             <label className="label">曜日</label>
             <select
-              value={monthlyWeekday}
+              aria-label="毎月の曜日" value={monthlyWeekday}
               onChange={e => setMonthlyWeekday(parseInt(e.target.value))}
               className="input w-28"
             >
@@ -201,7 +203,7 @@ export function RecurrenceRuleInput({
           <div className="flex items-center gap-2">
             <input
               type="number" min={1} max={365}
-              value={intervalDays}
+              aria-label="繰り返し間隔（日）" value={intervalDays}
               onChange={e => setIntervalDays(parseInt(e.target.value) || 1)}
               className="input w-24"
             />
@@ -216,7 +218,7 @@ export function RecurrenceRuleInput({
           <label className="label">開始日 <span className="text-red-500">*</span></label>
           <input
             type="date" required
-            value={startDate}
+            aria-label="開始日" value={startDate}
             onChange={e => setStartDate(e.target.value)}
             className="input"
           />
@@ -236,7 +238,7 @@ export function RecurrenceRuleInput({
           {hasEndDate && (
             <input
               type="date"
-              value={endDate}
+              aria-label="終了日" value={endDate}
               min={startDate}
               onChange={e => setEndDate(e.target.value)}
               className="input"

@@ -1,3 +1,4 @@
+import { AutoGrowTextarea } from "@/components/ui/AutoGrowTextarea";
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
@@ -94,22 +95,21 @@ export default async function CustomerEditOrderPage({
             <label htmlFor="delivery_name" className="label">
               お届け先名 <span className="text-red-500">*</span>
             </label>
-            <textarea
+            <AutoGrowTextarea
               id="delivery_name"
               name="delivery_name"
               required
               defaultValue={order.delivery_name}
               className="input"
-              rows={1}
-              style={{ resize: "vertical", minHeight: "2.5rem" }}
+              rows={3}
             />
           </div>
           <div>
             <label htmlFor="delivery_address" className="label">お届け先住所</label>
-            <input
+            <AutoGrowTextarea rows={2}
               id="delivery_address"
               name="delivery_address"
-              type="text"
+
               defaultValue={order.delivery_address ?? ""}
               className="input"
             />
@@ -130,7 +130,7 @@ export default async function CustomerEditOrderPage({
               <input
                 id="delivery_email"
                 name="delivery_email"
-                type="email"
+                type="email" autoComplete="off" autoCapitalize="none" spellCheck={false}
                 defaultValue={(order as { delivery_email?: string | null }).delivery_email ?? ""}
                 className="input"
               />
@@ -225,7 +225,7 @@ export default async function CustomerEditOrderPage({
           </div>
         </section>
 
-        <div className="flex gap-3">
+        <div className="form-actions">
           <SubmitButton className="btn-primary px-8" pendingText="保存中...">変更を保存する</SubmitButton>
           <Link href={`/customer/orders/${id}`} className="btn-secondary">キャンセル</Link>
         </div>

@@ -1,6 +1,10 @@
 "use client";
 
-import { useActionState } from "react";
+import { ContactEmailField } from "@/components/ui/ContactEmailField";
+
+import { AutoGrowTextarea } from "@/components/ui/AutoGrowTextarea";
+
+import { useActionState, useState } from "react";
 import Link from "next/link";
 import { createCustomer, type CreateCustomerState } from "@/app/admin/customers/actions";
 import { PostalCodeAutoFill } from "@/components/ui/PostalCodeAutoFill";
@@ -17,6 +21,7 @@ const INITIAL_STATE: CreateCustomerState = {};
  * 二重送信対策: 送信中の無効化 + 冪等キー（hidden）+ 重複警告（それでも登録する）。
  */
 export function CustomerCreateForm({ idempotencyKey }: { idempotencyKey: string }) {
+  const [createAccount, setCreateAccount] = useState(false);
   const frozenKey = useIdempotencyKey(idempotencyKey);
   const [state, formAction, isPending] = useActionState(createCustomer, INITIAL_STATE);
   const { formRef, onSubmit, submit } = useGuardedSubmit(formAction, isPending);
@@ -26,25 +31,25 @@ export function CustomerCreateForm({ idempotencyKey }: { idempotencyKey: string 
       ref={formRef}
       action={formAction}
       onSubmit={onSubmit}
-      className="card p-6 space-y-6"
+      autoComplete="off"
+      className="customer-form space-y-6"
     >
       <input type="hidden" name="idempotency_key" value={frozenKey} />
       {/* 基本情報 */}
-      <section className="space-y-4">
+      <section className="card p-5 sm:p-7 space-y-5">
         <h2 className="text-sm font-semibold text-gray-700 border-b pb-2">基本情報</h2>
 
         <div>
           <label htmlFor="name" className="label">
             顧客名 <span className="text-red-500">*</span>
           </label>
-          <textarea
+          <AutoGrowTextarea
             id="name"
             name="name"
             required
             placeholder="例: 株式会社○○ / 田中 花子&#10;組織で複数行表示したい場合は改行で区切ってください"
             className="input"
-            rows={1}
-            style={{ resize: "vertical", minHeight: "2.5rem" }}
+            rows={3}
           />
           <p className="text-xs text-gray-400 mt-1">
             組織顧客で納品書を複数行表示したい場合は、改行（Enter）で区切れます。
@@ -62,15 +67,9 @@ export function CustomerCreateForm({ idempotencyKey }: { idempotencyKey: string 
               className="input"
             />
           </div>
-          <div>
+          <div className="sm:col-span-2">
             <label htmlFor="email" className="label">メールアドレス</label>
-            <input
-              id="email"
-              name="email"
-              type="email"
-              placeholder="例: info@example.com"
-              className="input"
-            />
+            <ContactEmailField id="email" name="email" />
           </div>
         </div>
 
@@ -85,15 +84,15 @@ export function CustomerCreateForm({ idempotencyKey }: { idempotencyKey: string 
           <textarea
             id="notes"
             name="notes"
-            rows={3}
+            rows={4}
             placeholder="例: 毎月1回定期注文あり、担当者: 鈴木様"
-            className="input resize-none"
+            className="input resize-y"
           />
         </div>
       </section>
 
       {/* ログインアカウント発行 */}
-      <section className="space-y-4">
+      <section className="card p-5 sm:p-7 space-y-5">
         <h2 className="text-sm font-semibold text-gray-700 border-b pb-2">
           ログインアカウント
         </h2>
@@ -102,30 +101,25 @@ export function CustomerCreateForm({ idempotencyKey }: { idempotencyKey: string 
           後から詳細画面でも発行できます。
         </p>
 
-        <label className="flex items-center gap-2 cursor-pointer">
+        <label className="flex items-center gap-3 cursor-pointer rounded-lg bg-brand-50 border border-brand-100 p-4">
           <input
             type="checkbox"
             name="create_account"
             id="create_account"
-            className="w-4 h-4 text-brand-600 rounded"
+            checked={createAccount}
+            onChange={(event) => setCreateAccount(event.target.checked)}
+            className="w-5 h-5 text-brand-600 rounded"
           />
           <span className="text-sm text-gray-700">今すぐログインアカウントを発行する</span>
         </label>
 
-        {/* JavaScriptなしでも送信はできるが、チェックなしの場合は空で送られるため
-            サーバーアクション側で無視される */}
-        <div className="space-y-3 pl-6 border-l-2 border-gray-100">
+        {/* 発行する場合だけ資格情報の入力欄を表示する。 */}
+        {createAccount && <div className="space-y-4 border-t border-gray-100 pt-5">
           <div>
             <label htmlFor="account_email" className="label">
               ログイン用メールアドレス
             </label>
-            <input
-              id="account_email"
-              name="account_email"
-              type="email"
-              placeholder="例: customer@example.com"
-              className="input"
-            />
+            <ContactEmailField id="account_email" name="account_email" required />
           </div>
           <div>
             <label htmlFor="account_password" className="label">
@@ -135,6 +129,9 @@ export function CustomerCreateForm({ idempotencyKey }: { idempotencyKey: string 
               id="account_password"
               name="account_password"
               type="password"
+              autoComplete="new-password"
+              required
+              minLength={8}
               placeholder="8文字以上で設定"
               className="input"
             />
@@ -142,11 +139,11 @@ export function CustomerCreateForm({ idempotencyKey }: { idempotencyKey: string 
               初期パスワードは顧客に直接お知らせください
             </p>
           </div>
-        </div>
+        </div>}
       </section>
 
       {state.error && (
-        <div className="p-3 bg-red-50 border border-red-200 rounded-md text-sm text-red-700">
+        <div role="alert" className="p-3 bg-red-50 border border-red-200 rounded-md text-sm text-red-700">
           {state.error}
         </div>
       )}
@@ -157,7 +154,7 @@ export function CustomerCreateForm({ idempotencyKey }: { idempotencyKey: string 
           onProceed={() => submit({ confirm_duplicate: "1" })}
         />
       )}
-      <div className="flex gap-3 pt-2">
+      <div className="form-actions">
         <SubmitButton pending={isPending} pendingText="登録中...">
           登録する
         </SubmitButton>
