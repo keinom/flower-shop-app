@@ -1,12 +1,24 @@
 "use client";
 
 import { useRouter, useSearchParams } from "next/navigation";
-import { useCallback, useRef } from "react";
+import { useCallback, useRef, useState } from "react";
+
+import { DateRangeSearch } from "./DateRangeSearch";
 
 export function CustomerSearchForm() {
+  const params = useSearchParams();
+  // URL changes (including browser back) must also refresh uncontrolled fields.
+  return <SearchFields key={params.toString()} />;
+}
+
+function SearchFields() {
   const router = useRouter();
   const params = useSearchParams();
   const formRef = useRef<HTMLFormElement>(null);
+  const [dates, setDates] = useState<Record<string, string>>(() => ({
+    created_from: params.get("created_from") ?? "",
+    created_to: params.get("created_to") ?? "",
+  }));
 
   const handleSubmit = useCallback(
     (e: React.FormEvent<HTMLFormElement>) => {
@@ -24,7 +36,10 @@ export function CustomerSearchForm() {
   );
 
   const handleReset = useCallback(() => {
-    formRef.current?.reset();
+    for (const field of Array.from(formRef.current?.elements ?? [])) {
+      if (field instanceof HTMLInputElement || field instanceof HTMLSelectElement) field.value = "";
+    }
+    setDates({});
     router.push("/admin/customers");
   }, [router]);
 
@@ -106,25 +121,10 @@ export function CustomerSearchForm() {
             <option value="none">未発行</option>
           </select>
         </div>
-        <div className="space-y-1.5">
-          <label className="label">登録日（From〜To）</label>
-          <div className="flex items-center gap-2">
-            <input
-              name="created_from"
-              type="date"
-              defaultValue={get("created_from")}
-              className="input flex-1"
-            />
-            <span className="text-gray-400 text-sm flex-shrink-0">〜</span>
-            <input
-              name="created_to"
-              type="date"
-              defaultValue={get("created_to")}
-              className="input flex-1"
-            />
-          </div>
-        </div>
+        <DateRangeSearch label="登録日" prefix="created" from={dates.created_from ?? ""} to={dates.created_to ?? ""}
+          onChange={(from, to) => setDates({ created_from: from, created_to: to })} />
       </div>
+      <p className="text-xs text-gray-500">日付は片方だけでも検索できます。変更後は「検索する」を押してください。</p>
 
       {/* ─── ボタン ─── */}
       <div className="flex items-center justify-end gap-3 pt-1">
