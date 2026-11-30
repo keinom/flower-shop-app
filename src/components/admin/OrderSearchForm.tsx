@@ -1,5 +1,7 @@
 "use client";
 
+import { ORDER_STATUS_UI } from "@/lib/orderStatusUi";
+
 import { useRouter, useSearchParams } from "next/navigation";
 import { useCallback, useRef, useState } from "react";
 import { ORDER_STATUSES, ORDER_TYPES, ORDER_PURPOSES } from "@/lib/constants";
@@ -88,7 +90,8 @@ function SearchFields() {
       </div>
 
       {/* ─── 行2: ステータス ＋ 種別 ＋ 用途 ─── */}
-      <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+      <div className={`grid grid-cols-1 gap-4 ${ORDER_STATUS_UI.admin ? "sm:grid-cols-3" : "sm:grid-cols-2"}`}>
+        {ORDER_STATUS_UI.admin && (
         <div className="space-y-1.5">
           <label className="label" htmlFor="status">
             ステータス
@@ -107,6 +110,7 @@ function SearchFields() {
             ))}
           </select>
         </div>
+        )}
         <div className="space-y-1.5">
           <label className="label" htmlFor="order_type">
             注文種別

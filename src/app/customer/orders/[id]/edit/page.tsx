@@ -75,7 +75,7 @@ export default async function CustomerEditOrderPage({
       </div>
 
       <div className="p-3 bg-blue-50 border border-blue-200 rounded-md text-sm text-blue-700">
-        受付完了になると編集できなくなります。お早めにご確認ください。
+        変更内容を保存する前に、ご注文内容をご確認ください。
       </div>
 
       {sp.error && (

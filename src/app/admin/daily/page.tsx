@@ -1,3 +1,4 @@
+import { ORDER_STATUS_UI } from "@/lib/orderStatusUi";
 import Link from "next/link";
 import { createClient } from "@/lib/supabase/server";
 import { StatusBadge } from "@/components/ui/StatusBadge";
@@ -188,32 +189,35 @@ function DaySingleFull({
     <div className="space-y-4">
       {/* ── ステータスサマリーカード ── */}
       <div className="card p-5">
-        <div className="flex items-center justify-between mb-4">
+        <div className={`flex items-center justify-between ${ORDER_STATUS_UI.admin ? "mb-4" : ""}`}>
           <h2 className="text-sm font-semibold text-gray-700">この日のお届け予定</h2>
           <span className="text-2xl font-bold text-brand-700">
             {orders.length}
             <span className="text-sm font-normal text-gray-500 ml-1">件</span>
           </span>
         </div>
-        <div className="grid grid-cols-2 gap-2 sm:grid-cols-4 md:grid-cols-8">
-          {DISPLAY_STATUSES.map((status) => (
-            <Link
-              key={status}
-              href={`/admin/orders?status=${encodeURIComponent(status)}&delivery_from=${dateStr}&delivery_to=${dateStr}&searched=1`}
-              className={`flex flex-col items-center p-2.5 rounded-xl border transition-all ${
-                statusCounts[status] > 0
-                  ? "bg-white border-gray-200 hover:bg-brand-50 hover:border-brand-200"
-                  : "bg-gray-50 border-transparent opacity-50"
-              }`}
-            >
-              <StatusBadge status={status} size="sm" />
-              <span className={`text-xl font-bold mt-1.5 ${statusCounts[status] > 0 ? "text-gray-800" : "text-gray-400"}`}>
-                {statusCounts[status]}
-              </span>
-              <span className="text-xs text-gray-400">件</span>
-            </Link>
-          ))}
-        </div>
+        {ORDER_STATUS_UI.admin && (
+          <div className="grid grid-cols-2 gap-2 sm:grid-cols-4 md:grid-cols-8">
+            {DISPLAY_STATUSES.map((status) => (
+              <Link
+                key={status}
+                href={`/admin/orders?status=${encodeURIComponent(status)}&delivery_from=${dateStr}&delivery_to=${dateStr}&searched=1`}
+                className={`flex flex-col items-center p-2.5 rounded-xl border transition-all ${
+                  statusCounts[status] > 0
+                    ? "bg-white border-gray-200 hover:bg-brand-50 hover:border-brand-200"
+                    : "bg-gray-50 border-transparent opacity-50"
+                }`}
+              >
+                {ORDER_STATUS_UI.admin && <StatusBadge status={status} size="sm" />}
+                <span className={`text-xl font-bold mt-1.5 ${statusCounts[status] > 0 ? "text-gray-800" : "text-gray-400"}`}>
+                  {statusCounts[status]}
+                </span>
+                <span className="text-xs text-gray-400">件</span>
+              </Link>
+            ))}
+          </div>
+        )}
+
       </div>
 
       {/* ── 注文ゼロ ── */}
@@ -350,7 +354,7 @@ function ShippingCard({ order, index }: { order: OrderRow; index: number }) {
 
         {/* 右：ステータス・詳細 */}
         <div className="flex flex-col items-end gap-2 flex-shrink-0">
-          <InlineStatusSelect orderId={order.id} currentStatus={order.status as OrderStatus} />
+          {ORDER_STATUS_UI.admin && <InlineStatusSelect orderId={order.id} currentStatus={order.status as OrderStatus} />}
           <Link
             href={`/admin/orders/${order.id}`}
             className="text-sm text-brand-600 hover:underline font-semibold"
@@ -395,7 +399,7 @@ function OrderCard1Day({ order, index }: { order: OrderRow; index: number }) {
               時間未定
             </span>
           )}
-          <InlineStatusSelect orderId={order.id} currentStatus={order.status as OrderStatus} />
+          {ORDER_STATUS_UI.admin && <InlineStatusSelect orderId={order.id} currentStatus={order.status as OrderStatus} />}
         </div>
         <Link
           href={`/admin/orders/${order.id}`}
@@ -563,7 +567,7 @@ function OrderCard2Day({ order, index }: { order: OrderRow; index: number }) {
               時間未定
             </span>
           )}
-          <InlineStatusSelect orderId={order.id} currentStatus={order.status as OrderStatus} />
+          {ORDER_STATUS_UI.admin && <InlineStatusSelect orderId={order.id} currentStatus={order.status as OrderStatus} />}
         </div>
         <Link
           href={`/admin/orders/${order.id}`}

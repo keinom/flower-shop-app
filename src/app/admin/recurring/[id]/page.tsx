@@ -1,3 +1,4 @@
+import { ORDER_STATUS_UI } from "@/lib/orderStatusUi";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
@@ -347,7 +348,7 @@ export default async function RecurringTemplateDetailPage({ params, searchParams
                   <th className="th">お届け日</th>
                   <th className="th">商品名</th>
                   <th className="th text-right">合計</th>
-                  <th className="th">ステータス</th>
+                  {ORDER_STATUS_UI.admin && <th className="th">ステータス</th>}
                   <th className="th" />
                 </tr>
               </thead>
@@ -371,9 +372,7 @@ export default async function RecurringTemplateDetailPage({ params, searchParams
                         ? `¥${order.total_amount.toLocaleString("ja-JP")}`
                         : "—"}
                     </td>
-                    <td className="td">
-                      <StatusBadge status={order.status as OrderStatus} size="sm" />
-                    </td>
+                    {ORDER_STATUS_UI.admin && <td className="td"><StatusBadge status={order.status as OrderStatus} size="sm" /></td>}
                     <td className="td text-right">
                       <Link
                         href={`/admin/orders/${order.id}`}
