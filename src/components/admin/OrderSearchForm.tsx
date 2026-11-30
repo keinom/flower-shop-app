@@ -154,7 +154,7 @@ function SearchFields() {
         </div>
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 items-start">
           <DateRangeSearch label="お届け日" prefix="delivery" from={dates.delivery_from ?? ""} to={dates.delivery_to ?? ""}
-            onChange={(from, to) => setDates((prev) => ({ ...prev, delivery_from: from, delivery_to: to }))} includeTomorrow />
+            onChange={(from, to) => setDates((prev) => ({ ...prev, delivery_from: from, delivery_to: to }))} />
           <DateRangeSearch label="注文日" prefix="created" from={dates.created_from ?? ""} to={dates.created_to ?? ""}
             onChange={(from, to) => setDates((prev) => ({ ...prev, created_from: from, created_to: to }))} />
         </div>
