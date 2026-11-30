@@ -1,3 +1,4 @@
+import { ORDER_STATUS_UI } from "@/lib/orderStatusUi";
 // 注文一覧 ローディングスケルトン
 function Skeleton({ className }: { className?: string }) {
   return <div className={`animate-pulse bg-gray-200 rounded ${className ?? ""}`} />;
@@ -15,12 +16,14 @@ export default function OrdersLoading() {
         </div>
       </div>
 
-      {/* ステータスフィルター */}
-      <div className="flex flex-wrap gap-2">
-        {[...Array(9)].map((_, i) => (
-          <Skeleton key={i} className="h-7 w-16 rounded-full" />
-        ))}
-      </div>
+      {ORDER_STATUS_UI.admin && (<>
+        {/* ステータスフィルター */}
+        <div className="flex flex-wrap gap-2">
+          {[...Array(9)].map((_, i) => (
+            <Skeleton key={i} className="h-7 w-16 rounded-full" />
+          ))}
+        </div>
+      </>)}
 
       {/* テーブル */}
       <div className="table-container">

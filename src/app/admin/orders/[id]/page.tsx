@@ -1,3 +1,4 @@
+import { ORDER_STATUS_UI } from "@/lib/orderStatusUi";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { createClient, getCurrentUserProfile } from "@/lib/supabase/server";
@@ -42,11 +43,11 @@ export default async function OrderDetailPage({
   const [{ profile }, { data: logs }, { data: orderItems }, { data: rawPhotos }] =
     await Promise.all([
       getCurrentUserProfile(),
-      supabase
+      ORDER_STATUS_UI.admin ? supabase
         .from("order_status_logs")
         .select("*, profiles(display_name)")
         .eq("order_id", id)
-        .order("created_at", { ascending: false }),
+        .order("created_at", { ascending: false }) : Promise.resolve({ data: null }),
       supabase
         .from("order_items")
         .select("id, product_name, description, quantity, unit_price, tax_rate")
@@ -86,7 +87,7 @@ export default async function OrderDetailPage({
         {(order as { order_type?: string }).order_type && (
           <OrderTypeBadge type={(order as { order_type: string }).order_type as OrderType} />
         )}
-        <StatusBadge status={order.status as OrderStatus} />
+        {ORDER_STATUS_UI.admin && <StatusBadge status={order.status as OrderStatus} />}
         {(order as { recurring_template_id?: string }).recurring_template_id && (
           <Link
             href={`/admin/recurring/${(order as { recurring_template_id: string }).recurring_template_id}`}
@@ -365,81 +366,86 @@ export default async function OrderDetailPage({
           <OrderPhotoPanel orderId={id} photos={photos} />
 
           {/* 変更履歴 */}
-          <div className="card p-5">
-            <h2 className="text-sm font-semibold text-gray-700 mb-4">変更履歴</h2>
-            {!logs || logs.length === 0 ? (
-              <p className="text-sm text-gray-400">変更履歴がありません</p>
-            ) : (
-              <ol className="space-y-3">
-                {logs.map((log) => {
-                  const changedBy =
-                    (log.profiles as { display_name: string | null } | null)?.display_name ?? "管理者";
-                  return (
-                    <li key={log.id} className="flex items-start gap-3 text-sm">
-                      <div className="w-2 h-2 rounded-full bg-brand-400 flex-shrink-0 mt-1.5" />
-                      <div>
-                        <div className="flex items-center gap-2 flex-wrap">
-                          {log.old_status && (
-                            <>
-                              <StatusBadge status={log.old_status as OrderStatus} size="sm" />
-                              <span className="text-gray-400">→</span>
-                            </>
-                          )}
-                          <StatusBadge status={log.new_status as OrderStatus} size="sm" />
+          {ORDER_STATUS_UI.admin && (
+            <div className="card p-5">
+              <h2 className="text-sm font-semibold text-gray-700 mb-4">変更履歴</h2>
+              {!logs || logs.length === 0 ? (
+                <p className="text-sm text-gray-400">変更履歴がありません</p>
+              ) : (
+                <ol className="space-y-3">
+                  {logs.map((log) => {
+                    const changedBy =
+                      (log.profiles as { display_name: string | null } | null)?.display_name ?? "管理者";
+                    return (
+                      <li key={log.id} className="flex items-start gap-3 text-sm">
+                        <div className="w-2 h-2 rounded-full bg-brand-400 flex-shrink-0 mt-1.5" />
+                        <div>
+                          <div className="flex items-center gap-2 flex-wrap">
+                            {log.old_status && (
+                              <>
+                                {ORDER_STATUS_UI.admin && <StatusBadge status={log.old_status as OrderStatus} size="sm" />}
+                                <span className="text-gray-400">→</span>
+                              </>
+                            )}
+                            {ORDER_STATUS_UI.admin && <StatusBadge status={log.new_status as OrderStatus} size="sm" />}
+                          </div>
+                          {log.note && <p className="text-gray-600 mt-0.5">{log.note}</p>}
+                          <p className="text-xs text-gray-400 mt-0.5">
+                            {formatJstDateTime(log.created_at)} / {changedBy}
+                          </p>
                         </div>
-                        {log.note && <p className="text-gray-600 mt-0.5">{log.note}</p>}
-                        <p className="text-xs text-gray-400 mt-0.5">
-                          {formatJstDateTime(log.created_at)} / {changedBy}
-                        </p>
-                      </div>
-                    </li>
-                  );
-                })}
-              </ol>
-            )}
-          </div>
+                      </li>
+                    );
+                  })}
+                </ol>
+              )}
+            </div>
+          )}
+
         </div>
 
         {/* ── 右: スティッキーサイドバー ── */}
         <div className="sticky top-4 space-y-4">
 
           {/* ステータス更新 */}
-          <div className="card p-4">
-            <h2 className="text-sm font-semibold text-gray-700 mb-3">ステータス</h2>
+          {ORDER_STATUS_UI.admin && (
+            <div className="card p-4">
+              <h2 className="text-sm font-semibold text-gray-700 mb-3">ステータス</h2>
 
-            {/* 現在のステータス */}
-            <div className="flex items-center justify-center py-3 bg-gray-50 rounded-lg mb-4">
-              <StatusBadge status={order.status as OrderStatus} />
+              {/* 現在のステータス */}
+              <div className="flex items-center justify-center py-3 bg-gray-50 rounded-lg mb-4">
+                {ORDER_STATUS_UI.admin && <StatusBadge status={order.status as OrderStatus} />}
+              </div>
+
+              <form action={updateOrderStatus} className="space-y-3">
+                <input type="hidden" name="order_id" value={order.id} />
+                <div>
+                  <label className="label text-xs">新しいステータス</label>
+                  <select name="new_status" required className="input text-sm">
+                    <option value="">選択してください</option>
+                    {selectableStatuses.map((s) => (
+                      <option key={s} value={s}>{s}</option>
+                    ))}
+                  </select>
+                </div>
+                <div>
+                  <label className="label text-xs">
+                    メモ
+                    <span className="text-gray-400 font-normal ml-1">（任意）</span>
+                  </label>
+                  <input
+                    name="note"
+                    type="text"
+                    placeholder="例: 午前中に配達予定"
+                    className="input text-sm"
+                  />
+                </div>
+                <SubmitButton className="btn-primary w-full text-sm" pendingText="更新中...">
+                  更新する
+                </SubmitButton>
+              </form>
             </div>
-
-            <form action={updateOrderStatus} className="space-y-3">
-              <input type="hidden" name="order_id" value={order.id} />
-              <div>
-                <label className="label text-xs">新しいステータス</label>
-                <select name="new_status" required className="input text-sm">
-                  <option value="">選択してください</option>
-                  {selectableStatuses.map((s) => (
-                    <option key={s} value={s}>{s}</option>
-                  ))}
-                </select>
-              </div>
-              <div>
-                <label className="label text-xs">
-                  メモ
-                  <span className="text-gray-400 font-normal ml-1">（任意）</span>
-                </label>
-                <input
-                  name="note"
-                  type="text"
-                  placeholder="例: 午前中に配達予定"
-                  className="input text-sm"
-                />
-              </div>
-              <SubmitButton className="btn-primary w-full text-sm" pendingText="更新中...">
-                更新する
-              </SubmitButton>
-            </form>
-          </div>
+          )}
 
           {/* 支払い */}
           <PaymentPanel

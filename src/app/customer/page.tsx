@@ -1,3 +1,4 @@
+import { ORDER_STATUS_UI } from "@/lib/orderStatusUi";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
@@ -18,7 +19,8 @@ interface CustomerTopPageProps {
 }
 
 export default async function CustomerTopPage({ searchParams }: CustomerTopPageProps) {
-  const { status: filterStatus, page: pageParam } = await searchParams;
+  const { status, page: pageParam } = await searchParams;
+  const filterStatus = ORDER_STATUS_UI.customer ? status : undefined;
   const supabase = await createClient();
 
   const { data: { user } } = await supabase.auth.getUser();
@@ -101,7 +103,7 @@ export default async function CustomerTopPage({ searchParams }: CustomerTopPageP
       </div>
 
       {/* 対応中バナー */}
-      {activeCount > 0 && (
+      {ORDER_STATUS_UI.customer && activeCount > 0 && (
         <div className="bg-brand-50 border border-brand-200 rounded-lg px-4 py-3 flex items-center gap-3">
           <span className="text-brand-600 text-lg">🌿</span>
           <p className="text-sm text-brand-800">
@@ -111,31 +113,33 @@ export default async function CustomerTopPage({ searchParams }: CustomerTopPageP
       )}
 
       {/* ステータスフィルター */}
-      <div className="flex flex-wrap gap-2">
-        <Link
-          href="/customer"
-          className={`px-3 py-1.5 rounded-full text-xs font-medium border transition-colors ${
-            !filterStatus
-              ? "bg-brand-600 text-white border-brand-600"
-              : "bg-white text-gray-600 border-gray-300 hover:border-brand-400"
-          }`}
-        >
-          すべて（{totalCount}）
-        </Link>
-        {ORDER_STATUSES.filter((s) => statusCounts[s] > 0).map((status) => (
+      {ORDER_STATUS_UI.customer && (
+        <div className="flex flex-wrap gap-2">
           <Link
-            key={status}
-            href={`/customer?status=${encodeURIComponent(status)}`}
+            href="/customer"
             className={`px-3 py-1.5 rounded-full text-xs font-medium border transition-colors ${
-              filterStatus === status
+              !filterStatus
                 ? "bg-brand-600 text-white border-brand-600"
                 : "bg-white text-gray-600 border-gray-300 hover:border-brand-400"
             }`}
           >
-            {status}（{statusCounts[status]}）
+            すべて（{totalCount}）
           </Link>
-        ))}
-      </div>
+          {ORDER_STATUSES.filter((s) => statusCounts[s] > 0).map((status) => (
+            <Link
+              key={status}
+              href={`/customer?status=${encodeURIComponent(status)}`}
+              className={`px-3 py-1.5 rounded-full text-xs font-medium border transition-colors ${
+                filterStatus === status
+                  ? "bg-brand-600 text-white border-brand-600"
+                  : "bg-white text-gray-600 border-gray-300 hover:border-brand-400"
+              }`}
+            >
+              {status}（{statusCounts[status]}）
+            </Link>
+          ))}
+        </div>
+      )}
 
       {/* 表示上限の案内（ページングが実際に発生する場合のみ表示） */}
       {currentFilterTotal > PAGE_SIZE && (
@@ -168,7 +172,7 @@ export default async function CustomerTopPage({ searchParams }: CustomerTopPageP
             >
               <div className="flex-1 min-w-0">
                 <div className="flex items-center gap-2 mb-1">
-                  <StatusBadge status={order.status as OrderStatus} size="sm" />
+                  {ORDER_STATUS_UI.customer && <StatusBadge status={order.status as OrderStatus} size="sm" />}
                   {order.purpose && (
                     <span className="text-xs text-gray-500 bg-gray-100 px-2 py-0.5 rounded">
                       {order.purpose}

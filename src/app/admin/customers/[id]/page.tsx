@@ -1,3 +1,4 @@
+import { ORDER_STATUS_UI } from "@/lib/orderStatusUi";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
@@ -356,7 +357,7 @@ export default async function CustomerDetailPage({
                                 )}
                               </td>
                               <td className="px-2 py-2">
-                                <StatusBadge status={order.status as OrderStatus} size="sm" />
+                                {ORDER_STATUS_UI.admin && <StatusBadge status={order.status as OrderStatus} size="sm" />}
                               </td>
                               <td className="px-4 py-2 text-right">
                                 <Link

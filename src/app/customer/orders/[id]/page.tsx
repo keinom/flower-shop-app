@@ -1,3 +1,4 @@
+import { ORDER_STATUS_UI } from "@/lib/orderStatusUi";
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
@@ -48,11 +49,11 @@ export default async function CustomerOrderDetailPage({
     .order("created_at", { ascending: true });
 
   // ステータス変更履歴
-  const { data: logs } = await supabase
+  const { data: logs } = ORDER_STATUS_UI.customer ? await supabase
     .from("order_status_logs")
     .select("id, old_status, new_status, note, created_at")
     .eq("order_id", id)
-    .order("created_at", { ascending: true });
+    .order("created_at", { ascending: true }) : { data: null };
 
   const isClosed = order.status === "完了" || order.status === "キャンセル";
 
@@ -85,7 +86,7 @@ export default async function CustomerOrderDetailPage({
           <div>
             <p className="text-sm font-medium text-green-800">ご注文を受け付けました</p>
             <p className="text-xs text-green-700 mt-0.5">
-              内容を確認のうえ、準備が整い次第ステータスを更新いたします。
+              ご注文内容はこの画面でご確認いただけます。
             </p>
           </div>
         </div>
@@ -98,8 +99,8 @@ export default async function CustomerOrderDetailPage({
             {(order as { order_type?: string }).order_type && (
               <OrderTypeBadge type={(order as { order_type: string }).order_type as OrderType} size="sm" />
             )}
-            <p className="text-xs text-gray-500 mb-1">現在のステータス</p>
-            <StatusBadge status={order.status as OrderStatus} />
+            {ORDER_STATUS_UI.customer && <p className="text-xs text-gray-500 mb-1">現在のステータス</p>}
+            {ORDER_STATUS_UI.customer && <StatusBadge status={order.status as OrderStatus} />}
           </div>
           <div className="text-right">
             <p className="text-xs text-gray-500">注文日</p>
@@ -114,7 +115,7 @@ export default async function CustomerOrderDetailPage({
         </div>
 
         {/* 進捗ステップ（キャンセル以外） */}
-        {order.status !== "キャンセル" && (
+        {ORDER_STATUS_UI.customer && order.status !== "キャンセル" && (
           <div className="mt-5">
             <ProgressSteps currentStatus={order.status as OrderStatus} />
           </div>
@@ -252,7 +253,7 @@ export default async function CustomerOrderDetailPage({
       )}
 
       {/* ステータス変更履歴 */}
-      {logs && logs.length > 0 && (
+      {ORDER_STATUS_UI.customer && logs && logs.length > 0 && (
         <div className="card p-5">
           <h2 className="text-sm font-semibold text-gray-700 border-b pb-2 mb-4">
             対応状況の履歴
@@ -276,11 +277,11 @@ export default async function CustomerOrderDetailPage({
                   <div className="flex items-center gap-2 flex-wrap">
                     {log.old_status && (
                       <>
-                        <StatusBadge status={log.old_status as OrderStatus} size="sm" />
+                        {ORDER_STATUS_UI.customer && <StatusBadge status={log.old_status as OrderStatus} size="sm" />}
                         <span className="text-gray-400 text-xs">→</span>
                       </>
                     )}
-                    <StatusBadge status={log.new_status as OrderStatus} size="sm" />
+                    {ORDER_STATUS_UI.customer && <StatusBadge status={log.new_status as OrderStatus} size="sm" />}
                   </div>
                   {log.note && (
                     <p className="text-gray-600 text-xs mt-1">{log.note}</p>
@@ -315,7 +316,7 @@ export default async function CustomerOrderDetailPage({
       {/* 編集可否の案内 */}
       {order.status === "受付" ? (
         <p className="text-xs text-gray-400 text-center">
-          受付完了になると編集できなくなります
+          {ORDER_STATUS_UI.customer ? "受付完了になると編集できなくなります" : "変更がある場合はお早めにご連絡ください"}
         </p>
       ) : !isClosed ? (
         <p className="text-xs text-gray-400 text-center">

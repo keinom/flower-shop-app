@@ -1,3 +1,4 @@
+import { ORDER_STATUS_UI } from "@/lib/orderStatusUi";
 import Link from "next/link";
 import { Suspense } from "react";
 import { createClient } from "@/lib/supabase/server";
@@ -35,7 +36,7 @@ export default async function OrdersPage({ searchParams }: OrdersPageProps) {
 
   // 詳細から戻る用に現在の検索条件を query string に
   const currentQuery = new URLSearchParams(
-    Object.entries(p).filter(([k, v]) => k !== "deleted" && v != null && v !== "") as [string, string][],
+    Object.entries(p).filter(([k, v]) => k !== "deleted" && (ORDER_STATUS_UI.admin || k !== "status") && v != null && v !== "") as [string, string][],
   ).toString();
   const detailQuery = currentQuery ? `?from=${encodeURIComponent(currentQuery)}` : "";
 
@@ -90,7 +91,7 @@ export default async function OrdersPage({ searchParams }: OrdersPageProps) {
     }
 
     // ステータス
-    if (p.status?.trim()) {
+    if (ORDER_STATUS_UI.admin && p.status?.trim()) {
       query = query.eq("status", p.status.trim() as OrderStatus);
     }
 
@@ -200,7 +201,7 @@ export default async function OrdersPage({ searchParams }: OrdersPageProps) {
                   <th className="th">注文日</th>
                   <th className="th">顧客名</th>
                   <th className="th">種別</th>
-                  <th className="th">ステータス</th>
+                  {ORDER_STATUS_UI.admin && <th className="th">ステータス</th>}
                   <th className="th">配送先名</th>
                   <th className="th">お届け日</th>
                   <th className="th text-right">合計金額</th>
@@ -212,7 +213,7 @@ export default async function OrdersPage({ searchParams }: OrdersPageProps) {
                 {!orders || orders.length === 0 ? (
                   <tr>
                     <td
-                      colSpan={10}
+                      colSpan={ORDER_STATUS_UI.admin ? 10 : 9}
                       className="td text-center text-gray-400 py-14"
                     >
                       条件に一致する注文が見つかりませんでした
@@ -256,9 +257,7 @@ export default async function OrdersPage({ searchParams }: OrdersPageProps) {
                             />
                           )}
                         </td>
-                        <td className="td">
-                          <StatusBadge status={order.status as OrderStatus} size="sm" />
-                        </td>
+                        {ORDER_STATUS_UI.admin && <td className="td"><StatusBadge status={order.status as OrderStatus} size="sm" /></td>}
                         <td className="td text-sm text-gray-600">
                           {oneLineName((order as { delivery_name?: string }).delivery_name) || "—"}
                         </td>

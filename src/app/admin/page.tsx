@@ -1,10 +1,11 @@
+import { ORDER_STATUS_UI } from "@/lib/orderStatusUi";
 import Link from "next/link";
 import { createClient } from "@/lib/supabase/server";
 import { StatusBadge } from "@/components/ui/StatusBadge";
 import { OrderTypeBadge } from "@/components/ui/OrderTypeBadge";
 import type { OrderStatus, OrderType } from "@/types";
 import { ORDER_STATUSES } from "@/lib/constants";
-import { formatJstDate, formatJstTime, jstDateString, todayJst } from "@/lib/date";
+import { formatJstDate, formatJstTime, jstDateString, todayJst, toJstStartOfDay, toJstEndOfDay } from "@/lib/date";
 import { PastDueBulkActions, type PastDueOrder } from "@/components/admin/PastDueBulkActions";
 
 // 完了・キャンセル・履歴を除いたアクティブステータス
@@ -19,17 +20,19 @@ export default async function AdminDashboard() {
 
   // アクティブな全注文（完了・キャンセル除外）と代未注文は互いに依存しないため並列取得
   const [{ data: activeOrders }, { data: unpaidData }] = await Promise.all([
-    supabase
+    (() => {
+      const query = supabase
       .from("orders")
       .select(
         `id, status, order_type, created_at,
          product_name, quantity, delivery_date, shipping_date, delivery_name,
          purpose, total_amount, customers(id, name)`
-      )
-      .not("status", "eq", "完了")
-      .not("status", "eq", "キャンセル")
-      .not("status", "eq", "履歴")
-      .order("created_at", { ascending: false }),
+      );
+      // Without workflow UI, today's registrations must include every stored status.
+      return ORDER_STATUS_UI.admin
+        ? query.not("status", "eq", "完了").not("status", "eq", "キャンセル").not("status", "eq", "履歴").order("created_at", { ascending: false })
+        : query.gte("created_at", toJstStartOfDay(today)).lte("created_at", toJstEndOfDay(today)).order("created_at", { ascending: false });
+    })(),
     supabase
       .from("orders")
       .select(`id, status, order_type, created_at,
@@ -78,61 +81,66 @@ export default async function AdminDashboard() {
 
   return (
     <div className="space-y-6">
-      <h1 className="text-xl font-bold text-gray-900">ダッシュボード</h1>
+      <div className="flex items-center justify-between gap-3">
+        <h1 className="text-xl font-bold text-gray-900">ダッシュボード</h1>
+        <Link href="/admin/orders/new" className="btn-primary">+ 注文を登録</Link>
+      </div>
 
       {/* ─── 1. 対応中の全注文 ─── */}
-      <div className="card p-5">
-        <div className="flex items-center justify-between mb-4">
-          <div>
-            <h2 className="text-sm font-semibold text-gray-800">対応中の注文</h2>
-            <p className="text-xs text-gray-400 mt-0.5">完了・キャンセルを除く全注文</p>
+      {ORDER_STATUS_UI.admin && (
+        <div className="card p-5">
+          <div className="flex items-center justify-between mb-4">
+            <div>
+              <h2 className="text-sm font-semibold text-gray-800">対応中の注文</h2>
+              <p className="text-xs text-gray-400 mt-0.5">完了・キャンセルを除く全注文</p>
+            </div>
+            <div className="flex items-center gap-4">
+              <span className="text-2xl font-bold text-brand-700">
+                {orders.length}
+                <span className="text-sm font-normal text-gray-500 ml-1">件</span>
+              </span>
+              <Link
+                href="/admin/orders?searched=1"
+                className="text-xs text-brand-600 hover:underline whitespace-nowrap"
+              >
+                すべて見る →
+              </Link>
+            </div>
           </div>
-          <div className="flex items-center gap-4">
-            <span className="text-2xl font-bold text-brand-700">
-              {orders.length}
-              <span className="text-sm font-normal text-gray-500 ml-1">件</span>
-            </span>
-            <Link
-              href="/admin/orders?searched=1"
-              className="text-xs text-brand-600 hover:underline whitespace-nowrap"
-            >
-              すべて見る →
-            </Link>
-          </div>
-        </div>
 
-        {/* ステータス別件数グリッド */}
-        <div className="grid grid-cols-3 gap-2 sm:grid-cols-6">
-          {ACTIVE_STATUSES.map((status) => (
-            <Link
-              key={status}
-              href={`/admin/orders?status=${encodeURIComponent(status)}&searched=1`}
-              className={`flex flex-col items-center p-2.5 rounded-xl border transition-all ${
-                statusCounts[status] > 0
-                  ? "bg-white border-gray-200 hover:bg-brand-50 hover:border-brand-200"
-                  : "bg-gray-50 border-transparent opacity-50"
-              }`}
-            >
-              <StatusBadge status={status} size="sm" />
-              <span
-                className={`text-xl font-bold mt-1.5 ${
-                  statusCounts[status] > 0 ? "text-gray-800" : "text-gray-400"
+          {/* ステータス別件数グリッド */}
+          <div className="grid grid-cols-3 gap-2 sm:grid-cols-6">
+            {ACTIVE_STATUSES.map((status) => (
+              <Link
+                key={status}
+                href={`/admin/orders?status=${encodeURIComponent(status)}&searched=1`}
+                className={`flex flex-col items-center p-2.5 rounded-xl border transition-all ${
+                  statusCounts[status] > 0
+                    ? "bg-white border-gray-200 hover:bg-brand-50 hover:border-brand-200"
+                    : "bg-gray-50 border-transparent opacity-50"
                 }`}
               >
-                {statusCounts[status]}
-              </span>
-              <span className="text-xs text-gray-400">件</span>
-            </Link>
-          ))}
+                {ORDER_STATUS_UI.admin && <StatusBadge status={status} size="sm" />}
+                <span
+                  className={`text-xl font-bold mt-1.5 ${
+                    statusCounts[status] > 0 ? "text-gray-800" : "text-gray-400"
+                  }`}
+                >
+                  {statusCounts[status]}
+                </span>
+                <span className="text-xs text-gray-400">件</span>
+              </Link>
+            ))}
+          </div>
         </div>
-      </div>
+      )}
 
       {/* ─── 2. 今日の新着注文 ─── */}
       <div className="card">
         <div className="px-5 py-4 border-b border-gray-100 flex items-center justify-between">
           <div>
             <h2 className="text-sm font-semibold text-gray-800">今日の新着注文</h2>
-            <p className="text-xs text-gray-400 mt-0.5">本日受け付けた注文</p>
+            <p className="text-xs text-gray-400 mt-0.5">本日登録された注文</p>
           </div>
           <span className="text-lg font-bold text-brand-700">
             {todayOrders.length}
@@ -190,7 +198,7 @@ export default async function AdminDashboard() {
                       )}
                     </p>
                   </div>
-                  <StatusBadge status={order.status as OrderStatus} size="sm" />
+                  {ORDER_STATUS_UI.admin && <StatusBadge status={order.status as OrderStatus} size="sm" />}
                   <Link
                     href={`/admin/orders/${order.id}`}
                     className="text-xs text-brand-600 hover:underline whitespace-nowrap font-medium"
@@ -205,102 +213,105 @@ export default async function AdminDashboard() {
       </div>
 
       {/* ─── 3. 受付中（要対応） ─── */}
-      <div className="card">
-        <div className="px-5 py-4 border-b border-gray-100 flex items-center justify-between">
-          <div>
-            <h2 className="text-sm font-semibold text-gray-800">
-              受付中
-              {pendingOrders.length > 0 && (
-                <span className="ml-2 inline-flex items-center justify-center w-5 h-5 rounded-full bg-red-500 text-white text-xs font-bold">
-                  {pendingOrders.length}
-                </span>
-              )}
-            </h2>
-            <p className="text-xs text-gray-400 mt-0.5">確認・対応が必要な新規受付</p>
-          </div>
-          <Link
-            href={`/admin/orders?status=${encodeURIComponent("受付")}&searched=1`}
-            className="text-xs text-brand-600 hover:underline whitespace-nowrap"
-          >
-            すべて見る →
-          </Link>
-        </div>
-
-        {pendingOrders.length === 0 ? (
-          <div className="py-12 text-center text-gray-400">
-            <p className="text-2xl mb-2">✅</p>
-            <p className="text-sm">対応待ちの受付はありません</p>
-          </div>
-        ) : (
-          <div className="divide-y divide-gray-100">
-            {pendingOrders.map((order) => {
-              const customer = order.customers as { id: string; name: string } | null;
-              const daysAgo = Math.floor(
-                (Date.now() - new Date(order.created_at).getTime()) / (1000 * 60 * 60 * 24)
-              );
-              return (
-                <div
-                  key={order.id}
-                  className="px-5 py-3.5 flex items-center gap-3 hover:bg-gray-50 transition-colors"
-                >
-                  <div className="flex-1 min-w-0">
-                    <div className="flex items-center gap-2 flex-wrap">
-                      {(order as { order_type?: string }).order_type && (
-                        <OrderTypeBadge
-                          type={(order as { order_type: string }).order_type as OrderType}
-                          size="sm"
-                        />
-                      )}
-                      {customer ? (
-                        <Link
-                          href={`/admin/customers/${customer.id}`}
-                          className="text-sm font-semibold text-brand-700 hover:underline truncate"
-                        >
-                          {customer.name}
-                        </Link>
-                      ) : (
-                        <span className="text-sm font-semibold text-gray-900">—</span>
-                      )}
-                    </div>
-                    <p className="text-xs text-gray-500 mt-0.5">
-                      {order.product_name ?? `${order.quantity}点`}
-                      {order.delivery_date && (
-                        <span className="ml-2 text-gray-400">
-                          お届け:{" "}
-                          {new Date(order.delivery_date).toLocaleDateString("ja-JP", {
-                            timeZone: "Asia/Tokyo",
-                            month: "numeric",
-                            day: "numeric",
-                          })}
-                        </span>
-                      )}
-                    </p>
-                  </div>
-                  <span
-                    className={`text-xs whitespace-nowrap ${
-                      daysAgo === 0
-                        ? "text-brand-600 font-semibold"
-                        : daysAgo <= 2
-                        ? "text-amber-600"
-                        : "text-red-500 font-semibold"
-                    }`}
-                  >
-                    {daysAgo === 0 ? "今日" : `${daysAgo}日前`}
+      {ORDER_STATUS_UI.admin && (
+        <div className="card">
+          <div className="px-5 py-4 border-b border-gray-100 flex items-center justify-between">
+            <div>
+              <h2 className="text-sm font-semibold text-gray-800">
+                受付中
+                {pendingOrders.length > 0 && (
+                  <span className="ml-2 inline-flex items-center justify-center w-5 h-5 rounded-full bg-red-500 text-white text-xs font-bold">
+                    {pendingOrders.length}
                   </span>
-                  <Link
-                    href={`/admin/orders/${order.id}`}
-                    className="text-xs text-brand-600 hover:underline whitespace-nowrap font-medium"
-                  >
-                    詳細
-                  </Link>
-                </div>
-              );
-            })}
+                )}
+              </h2>
+              <p className="text-xs text-gray-400 mt-0.5">確認・対応が必要な新規受付</p>
+            </div>
+            <Link
+              href={`/admin/orders?status=${encodeURIComponent("受付")}&searched=1`}
+              className="text-xs text-brand-600 hover:underline whitespace-nowrap"
+            >
+              すべて見る →
+            </Link>
           </div>
-        )}
-      </div>
+
+          {pendingOrders.length === 0 ? (
+            <div className="py-12 text-center text-gray-400">
+              <p className="text-2xl mb-2">✅</p>
+              <p className="text-sm">対応待ちの受付はありません</p>
+            </div>
+          ) : (
+            <div className="divide-y divide-gray-100">
+              {pendingOrders.map((order) => {
+                const customer = order.customers as { id: string; name: string } | null;
+                const daysAgo = Math.floor(
+                  (Date.now() - new Date(order.created_at).getTime()) / (1000 * 60 * 60 * 24)
+                );
+                return (
+                  <div
+                    key={order.id}
+                    className="px-5 py-3.5 flex items-center gap-3 hover:bg-gray-50 transition-colors"
+                  >
+                    <div className="flex-1 min-w-0">
+                      <div className="flex items-center gap-2 flex-wrap">
+                        {(order as { order_type?: string }).order_type && (
+                          <OrderTypeBadge
+                            type={(order as { order_type: string }).order_type as OrderType}
+                            size="sm"
+                          />
+                        )}
+                        {customer ? (
+                          <Link
+                            href={`/admin/customers/${customer.id}`}
+                            className="text-sm font-semibold text-brand-700 hover:underline truncate"
+                          >
+                            {customer.name}
+                          </Link>
+                        ) : (
+                          <span className="text-sm font-semibold text-gray-900">—</span>
+                        )}
+                      </div>
+                      <p className="text-xs text-gray-500 mt-0.5">
+                        {order.product_name ?? `${order.quantity}点`}
+                        {order.delivery_date && (
+                          <span className="ml-2 text-gray-400">
+                            お届け:{" "}
+                            {new Date(order.delivery_date).toLocaleDateString("ja-JP", {
+                              timeZone: "Asia/Tokyo",
+                              month: "numeric",
+                              day: "numeric",
+                            })}
+                          </span>
+                        )}
+                      </p>
+                    </div>
+                    <span
+                      className={`text-xs whitespace-nowrap ${
+                        daysAgo === 0
+                          ? "text-brand-600 font-semibold"
+                          : daysAgo <= 2
+                          ? "text-amber-600"
+                          : "text-red-500 font-semibold"
+                      }`}
+                    >
+                      {daysAgo === 0 ? "今日" : `${daysAgo}日前`}
+                    </span>
+                    <Link
+                      href={`/admin/orders/${order.id}`}
+                      className="text-xs text-brand-600 hover:underline whitespace-nowrap font-medium"
+                    >
+                      詳細
+                    </Link>
+                  </div>
+                );
+              })}
+            </div>
+          )}
+        </div>
+      )}
+
       {/* ─── 4. 期日超過の注文（一括ステータス変更） ─── */}
-      {pastDueOrders.length > 0 && (
+      {ORDER_STATUS_UI.admin && pastDueOrders.length > 0 && (
         <PastDueBulkActions orders={pastDueOrders} />
       )}
 
@@ -355,7 +366,7 @@ export default async function AdminDashboard() {
                       ) : (
                         <span className="text-sm font-semibold text-gray-900">—</span>
                       )}
-                      <StatusBadge status={order.status as OrderStatus} size="sm" />
+                      {ORDER_STATUS_UI.admin && <StatusBadge status={order.status as OrderStatus} size="sm" />}
                     </div>
                     <p className="text-xs text-gray-500 mt-0.5">
                       {order.product_name ?? `${order.quantity}点`}

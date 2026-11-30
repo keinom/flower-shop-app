@@ -32,7 +32,7 @@ export async function updateCustomerOrder(formData: FormData) {
 
   if (!order) redirect("/customer");
   if (order.status !== "受付") {
-    redirect(`/customer/orders/${orderId}?error=` + encodeURIComponent("受付完了以降は編集できません"));
+    redirect(`/customer/orders/${orderId}?error=` + encodeURIComponent("この注文は現在編集できません。変更はお電話またはメールにてご連絡ください"));
   }
 
   // ── お届け先データ ──
