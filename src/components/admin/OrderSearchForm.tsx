@@ -1,13 +1,27 @@
 "use client";
 
 import { useRouter, useSearchParams } from "next/navigation";
-import { useCallback, useRef } from "react";
+import { useCallback, useRef, useState } from "react";
 import { ORDER_STATUSES, ORDER_TYPES, ORDER_PURPOSES } from "@/lib/constants";
 
+import { DateRangeSearch } from "./DateRangeSearch";
+
 export function OrderSearchForm() {
+  const params = useSearchParams();
+  // URL changes (including browser back) must also refresh uncontrolled fields.
+  return <SearchFields key={params.toString()} />;
+}
+
+function SearchFields() {
   const router = useRouter();
   const params = useSearchParams();
   const formRef = useRef<HTMLFormElement>(null);
+  const [dates, setDates] = useState<Record<string, string>>(() => ({
+    created_from: params.get("created_from") ?? "",
+    created_to: params.get("created_to") ?? "",
+    delivery_from: params.get("delivery_from") ?? "",
+    delivery_to: params.get("delivery_to") ?? "",
+  }));
 
   // フォームの現在値をURLに反映
   const handleSubmit = useCallback(
@@ -27,7 +41,10 @@ export function OrderSearchForm() {
 
   // リセット
   const handleReset = useCallback(() => {
-    formRef.current?.reset();
+    for (const field of Array.from(formRef.current?.elements ?? [])) {
+      if (field instanceof HTMLInputElement || field instanceof HTMLSelectElement) field.value = "";
+    }
+    setDates({});
     router.push("/admin/orders");
   }, [router]);
 
@@ -128,43 +145,18 @@ export function OrderSearchForm() {
         </div>
       </div>
 
-      {/* ─── 行3: お届け日 ─── */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-        <div className="space-y-1.5">
-          <label className="label">お届け日（From〜To）</label>
-          <div className="flex items-center gap-2">
-            <input
-              name="delivery_from"
-              type="date"
-              defaultValue={get("delivery_from")}
-              className="input flex-1"
-            />
-            <span className="text-gray-400 text-sm flex-shrink-0">〜</span>
-            <input
-              name="delivery_to"
-              type="date"
-              defaultValue={get("delivery_to")}
-              className="input flex-1"
-            />
-          </div>
+      <div className="space-y-3">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <p className="text-xs text-gray-500">日付は片方だけでも検索できます。変更後は「検索する」を押してください。</p>
+          <button type="button" className="btn-ghost text-sm" onClick={() => setDates({})}>
+            日付条件だけクリア
+          </button>
         </div>
-        <div className="space-y-1.5">
-          <label className="label">注文日（From〜To）</label>
-          <div className="flex items-center gap-2">
-            <input
-              name="created_from"
-              type="date"
-              defaultValue={get("created_from")}
-              className="input flex-1"
-            />
-            <span className="text-gray-400 text-sm flex-shrink-0">〜</span>
-            <input
-              name="created_to"
-              type="date"
-              defaultValue={get("created_to")}
-              className="input flex-1"
-            />
-          </div>
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 items-start">
+          <DateRangeSearch label="お届け日" prefix="delivery" from={dates.delivery_from ?? ""} to={dates.delivery_to ?? ""}
+            onChange={(from, to) => setDates((prev) => ({ ...prev, delivery_from: from, delivery_to: to }))} includeTomorrow />
+          <DateRangeSearch label="注文日" prefix="created" from={dates.created_from ?? ""} to={dates.created_to ?? ""}
+            onChange={(from, to) => setDates((prev) => ({ ...prev, created_from: from, created_to: to }))} />
         </div>
       </div>
 
