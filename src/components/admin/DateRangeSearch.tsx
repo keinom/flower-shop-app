@@ -2,7 +2,7 @@
 
 import { useId, useRef, useState } from "react";
 import { todayJst } from "@/lib/date";
-import { calendarDays, datePresets } from "@/lib/dateSearch";
+import { calendarDays } from "@/lib/dateSearch";
 
 type Props = {
   label: string;
@@ -10,12 +10,12 @@ type Props = {
   from: string;
   to: string;
   onChange: (from: string, to: string) => void;
-  includeTomorrow?: boolean;
 };
 
-export function DateRangeSearch({ label, prefix, from, to, onChange, includeTomorrow = false }: Props) {
+export function DateRangeSearch({ label, prefix, from, to, onChange }: Props) {
   const id = useId();
-  const toggleRef = useRef<HTMLButtonElement>(null);
+  const fromRef = useRef<HTMLButtonElement>(null);
+  const toRef = useRef<HTMLButtonElement>(null);
   const [open, setOpen] = useState(false);
   const [month, setMonth] = useState("");
   const [target, setTarget] = useState<"from" | "to">("from");
@@ -31,64 +31,66 @@ export function DateRangeSearch({ label, prefix, from, to, onChange, includeTomo
     setMonth(new Date(Date.UTC(year, monthNumber - 1 + delta, 1)).toISOString().slice(0, 7));
   }
 
+  function closeCalendar() {
+    setOpen(false);
+    (target === "from" ? fromRef : toRef).current?.focus();
+  }
+
+  function openCalendar(value: "from" | "to") {
+    setTarget(value);
+    const anchor = (value === "from" ? from : to) || from || to;
+    setMonth((/^\d{4}-(0[1-9]|1[0-2])-\d{2}$/.test(anchor) ? anchor : todayJst()).slice(0, 7));
+    setOpen(true);
+  }
+
   function selectDate(value: string) {
     if (target === "from") {
       onChange(value, to && to >= value ? to : "");
-      setTarget("to");
     } else {
       onChange(from, value);
-      setOpen(false);
-      toggleRef.current?.focus();
     }
+    closeCalendar();
   }
 
   return (
     <fieldset className="min-w-0 rounded-lg border border-gray-200 bg-gray-50/50 p-3 space-y-3">
       <legend className="px-1 text-sm font-semibold text-gray-700">{label}</legend>
+      <input name={`${prefix}_from`} type="hidden" value={from} />
+      <input name={`${prefix}_to`} type="hidden" value={to} />
       <div className="grid grid-cols-2 gap-2">
-        <div className="min-w-0">
-          <label htmlFor={`${id}-from`} className="mb-1 block text-xs text-gray-600">開始日</label>
-          <input id={`${id}-from`} name={`${prefix}_from`} type="date" value={from}
-            onChange={(e) => onChange(e.target.value, to)} className="input min-w-0 w-full" />
-        </div>
-        <div className="min-w-0">
-          <label htmlFor={`${id}-to`} className="mb-1 block text-xs text-gray-600">終了日</label>
-          <input id={`${id}-to`} name={`${prefix}_to`} type="date" value={to} min={from || undefined}
-            onChange={(e) => onChange(from, e.target.value)} className="input min-w-0 w-full" />
-        </div>
+        {(["from", "to"] as const).map((value) => {
+          const date = value === "from" ? from : to;
+          const fieldLabel = value === "from" ? "開始日" : "終了日";
+          return (
+            <div key={value} className="min-w-0">
+              <label htmlFor={`${id}-${value}`} className="mb-1 block text-xs text-gray-600">{fieldLabel}</label>
+              <button id={`${id}-${value}`} ref={value === "from" ? fromRef : toRef}
+                type="button" aria-label={`${label}の${fieldLabel}: ${date ? date.replace(/-/g, "/") : "カレンダーで選ぶ"}`}
+                aria-expanded={open && target === value} aria-controls={`${id}-calendar`}
+                onClick={() => openCalendar(value)}
+                className={`flex min-h-12 w-full items-center justify-between gap-1 rounded-md border bg-white px-2 py-3 text-left text-sm text-brand-700 hover:bg-brand-50 focus-visible:outline-2 focus-visible:outline-brand-600 ${open && target === value ? "border-brand-600 ring-1 ring-brand-600" : "border-gray-300"}`}>
+                <span>{date ? date.replace(/-/g, "/") : "カレンダーで選ぶ"}</span>
+                <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" className="h-5 w-5 shrink-0">
+                  <rect x="3" y="5" width="18" height="16" rx="2" />
+                  <path d="M16 3v4M8 3v4M3 11h18" />
+                </svg>
+              </button>
+            </div>
+          );
+        })}
       </div>
-      {from && to && from > to && <p role="alert" className="text-sm text-red-600">終了日は開始日以降を選んでください。</p>}
-      <div className="flex flex-wrap gap-2">
-        {datePresets(today).filter((preset) => includeTomorrow || preset.label !== "明日").map((preset) => (
-          <button key={preset.label} type="button" className={smallButton} title={preset.label === "今週" ? "月曜日〜日曜日" : undefined}
-            onClick={() => {
-              const current = datePresets(todayJst()).find((item) => item.label === preset.label)!;
-              onChange(current.from, current.to);
-              setMonth(current.from.slice(0, 7));
-              setOpen(false);
-            }}>{preset.label}</button>
-        ))}
-      </div>
-      <div className="flex flex-wrap items-center justify-between gap-2">
-        <button ref={toggleRef} type="button" className={`${smallButton} text-brand-700`} aria-expanded={open} aria-controls={`${id}-calendar`}
-          onClick={() => {
-            if (!open) { setMonth((from || to || todayJst()).slice(0, 7)); setTarget("from"); }
-            setOpen(!open);
-          }}>{open ? "カレンダーを閉じる" : "カレンダーで選ぶ"}</button>
+      <div className="flex justify-end">
         <button type="button" className="py-2 text-sm text-gray-600 underline underline-offset-2"
-          onClick={() => { onChange("", ""); setTarget("from"); }}>
+          onClick={() => { onChange("", ""); setOpen(false); }}>
           {label}をクリア
         </button>
       </div>
       {open && (
         <div id={`${id}-calendar`} role="group" aria-label={`${label}のカレンダー`} className="rounded-lg border border-gray-200 bg-white p-2 sm:p-3 space-y-3"
-          onKeyDown={(e) => { if (e.key === "Escape") { setOpen(false); toggleRef.current?.focus(); } }}>
-          <div className="flex gap-2">
-            {(["from", "to"] as const).map((value) => (
-              <button key={value} type="button" aria-pressed={target === value}
-                className={`flex-1 rounded-md border px-2 py-2 text-sm ${target === value ? "border-brand-600 bg-brand-50 text-brand-700 font-semibold" : "border-gray-200"}`}
-                onClick={() => setTarget(value)}>{value === "from" ? "① 開始日を選ぶ" : "② 終了日を選ぶ"}</button>
-            ))}
+          onKeyDown={(e) => { if (e.key === "Escape") closeCalendar(); }}>
+          <div className="flex items-center justify-between gap-2">
+            <p className="text-sm font-semibold text-brand-700" aria-live="polite">{target === "from" ? "開始日を選んでください" : "終了日を選んでください"}</p>
+            <button type="button" onClick={closeCalendar} className={smallButton}>閉じる</button>
           </div>
           <div className="flex items-center justify-between gap-1">
             <button type="button" aria-label="前の月" onClick={() => moveMonth(-1)} className={smallButton}>‹</button>
@@ -104,7 +106,6 @@ export function DateRangeSearch({ label, prefix, from, to, onChange, includeTomo
             </div>
             <button type="button" aria-label="次の月" onClick={() => moveMonth(1)} className={smallButton}>›</button>
           </div>
-          <p className="text-center text-xs text-gray-500" aria-live="polite">{target === "from" ? "開始日を選んでください" : "終了日を選んでください（同じ日も選べます）"}</p>
           <div className="grid grid-cols-7 gap-1 text-center">
             {["日", "月", "火", "水", "木", "金", "土"].map((day) => <span key={day} className="py-1 text-xs text-gray-500">{day}</span>)}
             {calendarDays(displayedMonth).map((date) => {
@@ -114,7 +115,7 @@ export function DateRangeSearch({ label, prefix, from, to, onChange, includeTomo
                 aria-pressed={selected} aria-current={date === today ? "date" : undefined}
                 disabled={target === "to" && !!from && date < from}
                 onClick={() => selectDate(date)}
-                className={`min-h-10 rounded-md text-sm focus-visible:outline-2 focus-visible:outline-brand-600 disabled:opacity-30 ${selected ? "bg-brand-600 text-white font-semibold" : inRange ? "bg-brand-50 text-brand-700" : date.slice(0, 7) !== displayedMonth ? "text-gray-400 hover:bg-gray-100" : "text-gray-800 hover:bg-gray-100"} ${date === today && !selected ? "ring-1 ring-inset ring-brand-500" : ""}`}>
+                className={`min-h-11 rounded-md text-base focus-visible:outline-2 focus-visible:outline-brand-600 disabled:opacity-30 ${selected ? "bg-brand-600 text-white font-semibold" : inRange ? "bg-brand-50 text-brand-700" : date.slice(0, 7) !== displayedMonth ? "text-gray-400 hover:bg-gray-100" : "text-gray-800 hover:bg-gray-100"} ${date === today && !selected ? "ring-1 ring-inset ring-brand-500" : ""}`}>
                 {Number(date.slice(8))}
               </button>;
             })}
