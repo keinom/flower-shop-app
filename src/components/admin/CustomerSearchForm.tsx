@@ -3,6 +3,7 @@
 import { useRouter, useSearchParams } from "next/navigation";
 import { useCallback, useRef, useState } from "react";
 
+import { SearchButton, useSearchNavigation } from "@/components/ui/SearchFeedback";
 import { DateRangeSearch } from "./DateRangeSearch";
 
 export function CustomerSearchForm() {
@@ -14,6 +15,7 @@ export function CustomerSearchForm() {
 function SearchFields() {
   const router = useRouter();
   const params = useSearchParams();
+  const { pending, navigate } = useSearchNavigation();
   const formRef = useRef<HTMLFormElement>(null);
   const [dates, setDates] = useState<Record<string, string>>(() => ({
     created_from: params.get("created_from") ?? "",
@@ -23,6 +25,7 @@ function SearchFields() {
   const handleSubmit = useCallback(
     (e: React.FormEvent<HTMLFormElement>) => {
       e.preventDefault();
+      if (pending) return;
       const fd = new FormData(e.currentTarget);
       const sp = new URLSearchParams();
       sp.set("searched", "1");
@@ -30,9 +33,9 @@ function SearchFields() {
         const v = String(value).trim();
         if (v) sp.set(key, v);
       }
-      router.push(`/admin/customers?${sp.toString()}`);
+      navigate(`/admin/customers?${sp.toString()}`);
     },
-    [router]
+    [navigate, pending]
   );
 
   const handleReset = useCallback(() => {
@@ -131,13 +134,12 @@ function SearchFields() {
         <button
           type="button"
           onClick={handleReset}
+          disabled={pending}
           className="btn-ghost text-sm"
         >
           条件をリセット
         </button>
-        <button type="submit" className="btn-primary">
-          🔍 検索する
-        </button>
+        <SearchButton pending={pending}>🔍 検索する</SearchButton>
       </div>
     </form>
   );

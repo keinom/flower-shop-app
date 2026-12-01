@@ -1,3 +1,4 @@
+import { SearchForm, SearchButton } from "@/components/ui/SearchFeedback";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { requireStaffOrRedirect } from "@/lib/auth/staff";
@@ -140,7 +141,7 @@ export default async function MailPage({ searchParams }: MailPageProps) {
             );
           })}
         </div>
-        <form method="get" action="/admin/mail" className="flex gap-2 sm:w-80">
+        <SearchForm action="/admin/mail" className="flex gap-2 sm:w-80">
           {statusParam && <input type="hidden" name="status" value={statusParam} />}
           <input
             type="search"
@@ -150,8 +151,8 @@ export default async function MailPage({ searchParams }: MailPageProps) {
             className="input"
             maxLength={100}
           />
-          <button type="submit" className="btn-secondary flex-shrink-0">検索</button>
-        </form>
+          <SearchButton className="btn-secondary">検索</SearchButton>
+        </SearchForm>
       </div>
 
       {error && error.code !== "PGRST103" && (
@@ -164,7 +165,7 @@ export default async function MailPage({ searchParams }: MailPageProps) {
       <div className="flex items-center gap-2 text-sm text-gray-600">
         <span className="font-bold text-brand-700 text-lg">{total}</span>
         <span>件</span>
-        {query.q && <span className="text-xs text-gray-400">（「{query.q}」で検索中）</span>}
+        {query.q && <span className="text-xs text-gray-400">（「{query.q}」で絞り込み）</span>}
       </div>
 
       {rows.length === 0 ? (
