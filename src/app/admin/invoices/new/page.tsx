@@ -3,6 +3,7 @@
 import { useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { newIdempotencyKey } from "@/lib/idempotency";
+import { SearchButton } from "@/components/ui/SearchFeedback";
 import { SubmitButton } from "@/components/ui/SubmitButton";
 
 interface Customer {
@@ -48,11 +49,15 @@ export default function NewInvoicePage() {
 
   // 顧客検索
   const searchCustomers = async () => {
-    if (!customerQ.trim()) return;
+    if (searching || !customerQ.trim()) return;
+    setErrorMsg(null);
     setSearching(true);
     try {
       const res = await fetch(`/api/customers/search?q=${encodeURIComponent(customerQ)}`);
-      if (res.ok) setCustomers(await res.json());
+      if (!res.ok) throw new Error("customer search failed");
+      setCustomers(await res.json());
+    } catch {
+      setErrorMsg("顧客の検索に失敗しました。もう一度検索してください。");
     } finally {
       setSearching(false);
     }
@@ -194,14 +199,14 @@ export default function NewInvoicePage() {
               placeholder="顧客名で検索..."
               className="input flex-1"
             />
-            <button
+            <SearchButton pending={searching}
               type="button"
               onClick={searchCustomers}
               disabled={searching}
               className="btn-secondary text-sm"
             >
-              {searching ? "検索中..." : "検索"}
-            </button>
+              検索
+            </SearchButton>
           </div>
           {customers.length > 0 && (
             <div className="border border-gray-200 rounded-lg overflow-hidden divide-y divide-gray-100">

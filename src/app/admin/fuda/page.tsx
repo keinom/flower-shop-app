@@ -1,3 +1,4 @@
+import { SearchForm, SearchButton } from "@/components/ui/SearchFeedback";
 import { redirect } from "next/navigation";
 import Link from "next/link";
 import { createClient } from "@/lib/supabase/server";
@@ -200,7 +201,7 @@ export default async function FudaListPage({ searchParams }: Props) {
       </div>
 
       {/* 検索バー */}
-      <form method="get" className="flex gap-2">
+      <SearchForm action="/admin/fuda" className="flex flex-wrap gap-2">
         <input type="hidden" name="searched" value="1" />
         <input
           type="text"
@@ -209,15 +210,13 @@ export default async function FudaListPage({ searchParams }: Props) {
           placeholder="宛名・差出人・用途・全文で検索（スペース区切りでAND検索）"
           className="input flex-1"
         />
-        <button type="submit" className="btn-primary text-sm px-4">
-          🔍 検索
-        </button>
+        <SearchButton className="btn-primary text-sm px-4">🔍 検索</SearchButton>
         {searched && (
           <a href="/admin/fuda" className="btn-secondary text-sm px-3">
             クリア
           </a>
         )}
-      </form>
+      </SearchForm>
 
       {/* 検索前: 案内（まだ検索ボタンを押していない） */}
       {!searched && (

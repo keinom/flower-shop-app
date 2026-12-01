@@ -1,5 +1,6 @@
 "use client";
 
+import { SearchButton } from "./SearchFeedback";
 import { useState } from "react";
 import { lookupAddressByPostalCode } from "@/lib/postalCode";
 
@@ -44,6 +45,7 @@ export function PostalCodeInput({
   const canLookup = digits.length === 7;
 
   async function handleLookup() {
+    if (loading || !canLookup) return;
     setErrorMsg(null);
     setLoading(true);
     const address = await lookupAddressByPostalCode(value);
@@ -73,14 +75,14 @@ export function PostalCodeInput({
           className="input"
           maxLength={8}
         />
-        <button
+        <SearchButton pending={loading}
           type="button"
           onClick={handleLookup}
           disabled={!canLookup || loading}
           className="shrink-0 text-xs font-medium px-3 py-2 rounded-md border border-brand-200 bg-brand-50 text-brand-700 hover:bg-brand-100 transition-colors disabled:opacity-40 disabled:cursor-not-allowed whitespace-nowrap"
         >
-          {loading ? "検索中…" : "住所を検索"}
-        </button>
+          住所を検索
+        </SearchButton>
       </div>
       {errorMsg && (
         <p className="text-xs text-red-500">{errorMsg}</p>
