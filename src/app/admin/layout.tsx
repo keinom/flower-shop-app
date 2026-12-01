@@ -116,7 +116,7 @@ export default async function AdminLayout({
         </div>
       </header>
 
-      <div className="flex flex-1 overflow-hidden">
+      <div className="flex flex-1 overflow-clip">
         {/* ── サイドバー（タブレット以上のみ表示） ── */}
         <nav
           aria-label="管理メニュー"
