@@ -18,6 +18,8 @@ export function DailyViewToggle({ currentView, currentDate }: Props) {
       ].map(({ value, label }) => (
         <button
           key={value}
+          type="button"
+          aria-pressed={currentView === value}
           onClick={() => router.push(`/admin/daily?date=${currentDate}&view=${value}`)}
           className={`px-3.5 py-1.5 text-sm font-semibold rounded-md transition-all ${
             currentView === value

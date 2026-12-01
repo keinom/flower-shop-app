@@ -46,7 +46,7 @@ Module._load=function(request,parent,isMain){
   if(request==='server-only') return {};
   if(/(^|\/)actions$/.test(request)) return new Proxy({}, {get:()=>async()=>null});
   // Unrelated widgets (photos, payments, file uploads) have their own tests.
-  if(request.startsWith('@/components/admin/') && !/OrderSearchForm$|InlineStatusSelect$|DailyViewToggle$/.test(request)) {
+  if(request.startsWith('@/components/admin/') && !/OrderSearchForm$|InlineStatusSelect$|DailyViewToggle$|DailyOrderList$/.test(request)) {
     const name=path.basename(request);return {[name]:()=>React.createElement('span',{'data-widget':name})};
   }
   const resolved=request.startsWith('@/')?path.join(root,'src',request.slice(2)):request;

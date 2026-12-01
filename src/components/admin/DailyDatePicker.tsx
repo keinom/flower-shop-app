@@ -79,12 +79,14 @@ export function DailyDatePicker({ currentDate, view = "1", todayDate }: Props) {
   }
 
   return (
-    <div ref={containerRef} className="relative">
+    <div ref={containerRef} className="relative max-w-full">
       {/* ── トリガーボタン ── */}
       <button
         type="button"
+        aria-expanded={open}
+        aria-label={`${formatted}の日付を選ぶ`}
         onClick={() => setOpen(o => !o)}
-        className="inline-flex items-center gap-2.5 px-4 py-2.5 rounded-xl border-2 border-gray-200 bg-white hover:bg-brand-50 hover:border-brand-400 active:scale-95 transition-all shadow-sm select-none"
+        className="inline-flex items-center gap-2 px-3 py-2.5 rounded-xl border-2 border-gray-200 bg-white hover:bg-brand-50 hover:border-brand-400 active:scale-95 transition-all shadow-sm select-none"
       >
         <svg className="w-4 h-4 text-brand-600 flex-shrink-0" fill="none" stroke="currentColor" strokeWidth={2} viewBox="0 0 24 24">
           <rect x="3" y="4" width="18" height="18" rx="2" ry="2" />
@@ -106,12 +108,13 @@ export function DailyDatePicker({ currentDate, view = "1", todayDate }: Props) {
 
       {/* ── カレンダーポップアップ ── */}
       {open && (
-        <div className="absolute top-full left-1/2 -translate-x-1/2 mt-2 z-50 bg-white rounded-2xl shadow-2xl border border-gray-100 p-5 w-80">
+        <div className="absolute top-full left-1/2 -translate-x-1/2 mt-2 z-50 bg-white rounded-2xl shadow-2xl border border-gray-100 p-5 w-80 max-w-[calc(100vw-3rem)]">
 
           {/* 月ナビゲーション */}
           <div className="flex items-center justify-between mb-4">
             <button
               type="button"
+              aria-label="前の月"
               onClick={goToPrevMonth}
               className="w-8 h-8 rounded-full flex items-center justify-center text-gray-500 hover:bg-gray-100 transition-colors"
             >
@@ -124,6 +127,7 @@ export function DailyDatePicker({ currentDate, view = "1", todayDate }: Props) {
             </div>
             <button
               type="button"
+              aria-label="次の月"
               onClick={goToNextMonth}
               className="w-8 h-8 rounded-full flex items-center justify-center text-gray-500 hover:bg-gray-100 transition-colors"
             >
