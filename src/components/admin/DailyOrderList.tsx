@@ -2,6 +2,7 @@ import Link from "next/link";
 import { OrderTypeBadge } from "@/components/ui/OrderTypeBadge";
 import { InlineStatusSelect } from "./InlineStatusSelect";
 import { ORDER_STATUS_UI } from "@/lib/orderStatusUi";
+import { ORDER_TYPES } from "@/lib/constants";
 import type { OrderStatus, OrderType } from "@/types";
 
 export type DailyOrder = {
@@ -36,8 +37,11 @@ function dateLabel(date: string) {
 /** Screen-only summary. The separate /print/daily document keeps its full detail. */
 export function DailyOrderList({ date, today, orders }: { date: string; today: string; orders: DailyOrder[] }) {
   const groups = [
-    { title: "来店・配達・生け込み", orders: orders.filter(o => o.order_type !== "発送") },
+    { title: "配達", orders: orders.filter(o => o.order_type === "配達") },
+    { title: "来店", orders: orders.filter(o => o.order_type === "来店") },
     { title: "発送", orders: orders.filter(o => o.order_type === "発送") },
+    { title: "その他", orders: orders.filter(o => !ORDER_TYPES.includes(o.order_type as OrderType)) },
+    { title: "生け込み", orders: orders.filter(o => o.order_type === "生け込み") },
   ];
   return (
     <section className="min-w-0 space-y-3" aria-label={`${dateLabel(date)}の注文`}>
@@ -74,7 +78,7 @@ function DailyOrderRow({ order }: { order: DailyOrder }) {
           <p className={`text-base font-bold tabular-nums ${shipping ? "text-violet-800" : "text-gray-900"}`}>
             {shipping ? (order.shipping_deadline ? `${order.shipping_deadline.slice(0, 5)} 発送締切` : "発送時間未定") : timeRange(order.delivery_time_start, order.delivery_time_end)}
           </p>
-          {order.order_type && <OrderTypeBadge type={order.order_type as OrderType} size="sm" />}
+          {ORDER_TYPES.includes(order.order_type as OrderType) && <OrderTypeBadge type={order.order_type as OrderType} size="sm" />}
         </div>
         <div className="min-w-0 space-y-1">
           <h4 className="break-words whitespace-pre-line text-base font-semibold leading-relaxed text-gray-900">{destination}</h4>
@@ -88,7 +92,7 @@ function DailyOrderRow({ order }: { order: DailyOrder }) {
           <Link href={`/admin/orders/${order.id}`} aria-label={`${destination}の注文詳細`} className="inline-flex min-h-11 items-center rounded-lg border border-gray-200 bg-white px-3 text-sm font-semibold text-brand-700 hover:bg-brand-50">詳細 →</Link>
           {ORDER_STATUS_UI.admin && <InlineStatusSelect orderId={order.id} currentStatus={order.status as OrderStatus} />}
         </div>
-        <details className="group col-span-2 min-w-0 sm:col-span-2 sm:col-start-2">
+        {order.order_type !== "生け込み" && <details className="group col-span-2 min-w-0 sm:col-span-2 sm:col-start-2">
           <summary className="flex min-h-11 w-fit cursor-pointer list-none items-center gap-2 rounded text-sm text-gray-600 hover:text-brand-700 [&::-webkit-details-marker]:hidden">
             <span aria-hidden="true" className="group-open:hidden">＋</span><span aria-hidden="true" className="hidden group-open:inline">−</span>住所・連絡先・金額
           </summary>
@@ -97,7 +101,7 @@ function DailyOrderRow({ order }: { order: DailyOrder }) {
             <div><dt className="font-medium text-gray-600">電話番号</dt><dd className="text-gray-900">{order.delivery_phone || "未登録"}</dd></div>
             <div><dt className="font-medium text-gray-600">金額</dt><dd className="font-semibold text-gray-900">{order.total_amount == null ? "未入力" : `¥${order.total_amount.toLocaleString("ja-JP")}`}</dd></div>
           </dl>
-        </details>
+        </details>}
       </article>
     </li>
   );
