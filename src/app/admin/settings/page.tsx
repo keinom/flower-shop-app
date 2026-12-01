@@ -66,12 +66,12 @@ export default async function SettingsPage({ searchParams }: SettingsPageProps) 
         <form action={updateTaxRate} className="space-y-3">
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div>
-              <label className="label">
+              <label htmlFor="tax-rate" className="label">
                 新しい税率（%） <span className="text-red-500">*</span>
               </label>
               <input
                 type="number"
-                name="rate"
+                id="tax-rate" name="rate"
                 required
                 min={0}
                 max={100}
@@ -80,13 +80,13 @@ export default async function SettingsPage({ searchParams }: SettingsPageProps) 
               />
             </div>
             <div>
-              <label className="label">
+              <label htmlFor="tax-note" className="label">
                 変更メモ
                 <span className="text-gray-400 text-xs font-normal ml-1">（任意）</span>
               </label>
               <input
                 type="text"
-                name="note"
+                id="tax-note" name="note"
                 placeholder="例: 軽減税率対応"
                 className="input"
               />

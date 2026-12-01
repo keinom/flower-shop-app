@@ -171,9 +171,9 @@ export default function NewInvoicePage() {
           </div>
           {invoiceType === "monthly" && (
             <div>
-              <label className="label text-xs">対象年月</label>
+              <label htmlFor="target-month" className="label text-xs">対象年月</label>
               <input
-                type="month"
+                type="month" id="target-month"
                 value={targetYearMonth}
                 onChange={(e) => setTargetYearMonth(e.target.value)}
                 className="input w-40"
@@ -188,7 +188,7 @@ export default function NewInvoicePage() {
           <div className="flex gap-2">
             <input
               type="text"
-              value={customerQ}
+              aria-label="顧客名で検索" value={customerQ}
               onChange={(e) => { setCustomerQ(e.target.value); setCustomerId(""); }}
               onKeyDown={(e) => e.key === "Enter" && (e.preventDefault(), searchCustomers())}
               placeholder="顧客名で検索..."
@@ -306,9 +306,9 @@ export default function NewInvoicePage() {
           <h2 className="text-sm font-semibold text-gray-700">その他</h2>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div>
-              <label className="label">支払期限（任意）</label>
+              <label htmlFor="due-date" className="label">支払期限（任意）</label>
               <input
-                type="date"
+                type="date" id="due-date"
                 value={dueDate}
                 onChange={(e) => setDueDate(e.target.value)}
                 className="input"
@@ -316,8 +316,8 @@ export default function NewInvoicePage() {
             </div>
           </div>
           <div>
-            <label className="label">備考（任意）</label>
-            <textarea
+            <label htmlFor="remarks" className="label">備考（任意）</label>
+            <textarea id="remarks"
               value={remarks}
               onChange={(e) => setRemarks(e.target.value)}
               rows={2}
@@ -333,7 +333,7 @@ export default function NewInvoicePage() {
           </div>
         )}
 
-        <div className="flex justify-end gap-3">
+        <div className="form-actions justify-end">
           <button type="button" onClick={() => router.back()} className="btn-ghost">
             キャンセル
           </button>

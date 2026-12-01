@@ -1,3 +1,4 @@
+import { ContactEmailField } from "@/components/ui/ContactEmailField";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
@@ -35,7 +36,7 @@ export default async function NewAdminUserPage({ searchParams }: NewAdminUserPag
       )}
 
       <div className="card p-6">
-        <form action={createStaffUser} className="space-y-4">
+        <form autoComplete="off" action={createStaffUser} className="space-y-4">
           {/* 表示名 */}
           <div>
             <label className="label" htmlFor="display_name">
@@ -56,14 +57,7 @@ export default async function NewAdminUserPage({ searchParams }: NewAdminUserPag
             <label className="label" htmlFor="email">
               メールアドレス <span className="text-red-500">*</span>
             </label>
-            <input
-              id="email"
-              name="email"
-              type="email"
-              required
-              placeholder="staff@example.com"
-              className="input"
-            />
+            <ContactEmailField id="email" name="email" required />
           </div>
 
           {/* パスワード */}
@@ -77,6 +71,7 @@ export default async function NewAdminUserPage({ searchParams }: NewAdminUserPag
               id="password"
               name="password"
               type="password"
+                  autoComplete="new-password"
               required
               minLength={8}
               placeholder="8文字以上で入力"

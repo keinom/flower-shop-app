@@ -194,7 +194,7 @@ export function NewOrderFormClient({ customer, today, idempotencyKey }: Props) {
         </ul>
       </div>
 
-      <div className="flex gap-3">
+      <div className="form-actions">
         <SubmitButton pending={isPending} pendingText="送信中..." className="btn-primary px-8">
           注文を送信する
         </SubmitButton>

@@ -9,10 +9,10 @@ export function OrderTotalBar({ itemsTotal, shippingFee }: Props) {
   const grandTotal = itemsTotal + shippingFee;
 
   return (
-    <div className="sticky bottom-4 z-20 pointer-events-none">
+    <div className="w-full">
       <div className="pointer-events-auto mx-auto">
-        <div className="rounded-2xl bg-brand-800 text-white shadow-2xl px-5 py-3.5 flex items-center justify-between gap-6">
-          <div className="flex items-center gap-4 text-sm text-brand-200">
+        <div className="rounded-2xl bg-brand-800 text-white shadow-2xl px-5 py-3.5 flex items-center justify-between gap-3 flex-wrap">
+          <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-sm text-brand-200">
             <span>
               商品合計&nbsp;
               <span className="text-white font-semibold">¥{itemsTotal.toLocaleString("ja-JP")}</span>

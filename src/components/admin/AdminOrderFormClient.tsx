@@ -1,5 +1,9 @@
 "use client";
 
+import { ContactEmailField } from "@/components/ui/ContactEmailField";
+
+import { AutoGrowTextarea } from "@/components/ui/AutoGrowTextarea";
+
 import { useState, useRef, useEffect, useActionState } from "react";
 import Link from "next/link";
 import { ORDER_PURPOSES } from "@/lib/constants";
@@ -274,10 +278,9 @@ export function AdminOrderFormClient({ customers, today, taxRate, presetCustomer
               <label className="label" htmlFor="new_customer_name">
                 顧客名 <span className="text-red-500">*</span>
               </label>
-              <input
+              <AutoGrowTextarea
                 id="new_customer_name"
                 name="new_customer_name"
-                type="text"
                 value={newName}
                 onChange={(e) => setNewName(e.target.value)}
                 placeholder="例：株式会社〇〇"
@@ -299,15 +302,7 @@ export function AdminOrderFormClient({ customers, today, taxRate, presetCustomer
               </div>
               <div>
                 <label className="label" htmlFor="new_customer_email">メールアドレス</label>
-                <input
-                  id="new_customer_email"
-                  name="new_customer_email"
-                  type="email"
-                  value={newEmail}
-                  onChange={(e) => setNewEmail(e.target.value)}
-                  placeholder="example@example.com"
-                  className="input"
-                />
+                <ContactEmailField id="new_customer_email" name="new_customer_email" value={newEmail} onValueChange={setNewEmail} />
               </div>
             </div>
             <div>
@@ -322,10 +317,10 @@ export function AdminOrderFormClient({ customers, today, taxRate, presetCustomer
             </div>
             <div>
               <label className="label" htmlFor="new_customer_address">住所</label>
-              <input
+              <AutoGrowTextarea rows={2}
                 id="new_customer_address"
                 name="new_customer_address"
-                type="text"
+
                 value={newAddress}
                 onChange={(e) => setNewAddress(e.target.value)}
                 placeholder="東京都〇〇区1-1-1"
@@ -438,15 +433,14 @@ export function AdminOrderFormClient({ customers, today, taxRate, presetCustomer
           <label htmlFor="print_sender_name" className="label">
             印刷用 送り主名 <span className="text-gray-400 text-xs font-normal ml-1">（任意・ギフト納品書のみ）</span>
           </label>
-          <textarea
+          <AutoGrowTextarea
             id="print_sender_name"
             name="print_sender_name"
             value={printSenderName}
             onChange={(e) => setPrintSenderName(e.target.value)}
             placeholder="ギフト納品書の「贈り主」欄に印字する名前を上書きする場合のみ入力"
             className="input"
-            rows={1}
-            style={{ resize: "vertical", minHeight: "2.5rem" }}
+            rows={3}
           />
           <p className="text-xs text-gray-400 mt-1">
             空欄の場合は上の顧客名がそのまま「贈り主」として印字されます。顧客紐付けには影響しません。改行（Enter）で複数行も可。
@@ -499,10 +493,10 @@ export function AdminOrderFormClient({ customers, today, taxRate, presetCustomer
           <label htmlFor="delivery_address" className="label">
             お届け先住所
           </label>
-          <input
+          <AutoGrowTextarea rows={2}
             id="delivery_address"
             name="delivery_address"
-            type="text"
+
             value={deliveryAddress}
             onChange={(e) => setDeliveryAddress(e.target.value)}
             placeholder="例: 東京都千代田区1-1-1 ○○ビル1F"
@@ -528,7 +522,7 @@ export function AdminOrderFormClient({ customers, today, taxRate, presetCustomer
             <input
               id="delivery_email"
               name="delivery_email"
-              type="email"
+              type="email" autoComplete="off" autoCapitalize="none" spellCheck={false}
               value={deliveryEmail}
               onChange={(e) => setDeliveryEmail(e.target.value)}
               placeholder="example@example.com"
@@ -665,9 +659,6 @@ export function AdminOrderFormClient({ customers, today, taxRate, presetCustomer
         </div>
       </section>
 
-      {/* ── 合計バー ── */}
-      <OrderTotalBar itemsTotal={itemsTotal} shippingFee={shippingFee} />
-
       {/* ── 新規顧客の重複警告（顧客も注文も作成していない）── */}
       {mode === "new" && state.duplicates && state.duplicates.length > 0 && (
         <DuplicateCustomerWarning
@@ -680,7 +671,8 @@ export function AdminOrderFormClient({ customers, today, taxRate, presetCustomer
       )}
 
       {/* ── 送信 ── */}
-      <div className="flex gap-3">
+      <div className="form-actions">
+        <OrderTotalBar itemsTotal={itemsTotal} shippingFee={shippingFee} />
         <SubmitButton pending={isPending} pendingText="作成中..." className="btn-primary px-8">
           注文を作成する
         </SubmitButton>

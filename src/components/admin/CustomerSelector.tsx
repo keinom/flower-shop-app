@@ -1,5 +1,7 @@
 "use client";
 
+import { AutoGrowTextarea } from "@/components/ui/AutoGrowTextarea";
+
 import { useState } from "react";
 
 interface Customer {
@@ -145,7 +147,7 @@ export function CustomerSelector({ customers }: CustomerSelectorProps) {
               <input
                 id="new_customer_email"
                 name="new_customer_email"
-                type="email"
+                type="email" autoComplete="off" autoCapitalize="none" spellCheck={false}
                 placeholder="example@example.com"
                 className="input"
               />
@@ -153,10 +155,10 @@ export function CustomerSelector({ customers }: CustomerSelectorProps) {
           </div>
           <div>
             <label className="label" htmlFor="new_customer_address">住所</label>
-            <input
+            <AutoGrowTextarea rows={2}
               id="new_customer_address"
               name="new_customer_address"
-              type="text"
+
               placeholder="東京都〇〇区1-1-1"
               className="input"
             />

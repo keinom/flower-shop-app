@@ -1,3 +1,4 @@
+import { ContactEmailField } from "@/components/ui/ContactEmailField";
 import { ORDER_STATUS_UI } from "@/lib/orderStatusUi";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -190,20 +191,13 @@ export default async function CustomerDetailPage({
           <p className="text-xs text-gray-500 mb-4">
             顧客が自分でログインできるようにアカウントを発行します
           </p>
-          <form action={issueAccount} className="space-y-4">
+          <form autoComplete="off" action={issueAccount} className="space-y-4">
             <input type="hidden" name="customer_id" value={customer.id} />
             <input type="hidden" name="display_name" value={customer.name} />
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div>
-                <label className="label">ログイン用メールアドレス</label>
-                <input
-                  name="email"
-                  type="email"
-                  required
-                  placeholder="customer@example.com"
-                  defaultValue={customer.email ?? ""}
-                  className="input"
-                />
+                <label className="label" htmlFor="account-email">ログイン用メールアドレス</label>
+                <ContactEmailField id="account-email" name="email" defaultValue={customer.email ?? ""} required />
               </div>
               <div>
                 <label className="label">
@@ -213,6 +207,7 @@ export default async function CustomerDetailPage({
                 <input
                   name="password"
                   type="password"
+                  autoComplete="new-password"
                   required
                   placeholder="8文字以上"
                   className="input"

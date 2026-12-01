@@ -27,6 +27,7 @@ export function OrderTypeSelector({
           return (
             <button
               key={type}
+              aria-pressed={isSelected}
               type="button"
               onClick={() => { setSelected(type); onChange?.(type); }}
               className={`flex flex-col items-center gap-1.5 py-3 px-2 rounded-xl border-2 transition-all font-medium text-sm ${

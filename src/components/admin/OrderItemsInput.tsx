@@ -124,6 +124,7 @@ export function OrderItemsInput({ taxRate, defaultItems, onTotalChange }: Props)
               <input
                 type="text"
                 name="item_product_name"
+                aria-label={`商品 ${index + 1} の商品名`}
                 value={item.product_name}
                 onChange={(e) => updateItem(index, "product_name", e.target.value)}
                 placeholder="例: スタンド花（2段）、花束"
@@ -140,6 +141,7 @@ export function OrderItemsInput({ taxRate, defaultItems, onTotalChange }: Props)
               <input
                 type="text"
                 name="item_description"
+                aria-label={`商品 ${index + 1} の内容・アレンジの説明`}
                 value={item.description}
                 onChange={(e) => updateItem(index, "description", e.target.value)}
                 placeholder="例: 白バラ中心のラウンドブーケ、リボン付き"
@@ -148,7 +150,7 @@ export function OrderItemsInput({ taxRate, defaultItems, onTotalChange }: Props)
             </div>
 
             {/* 数量 / 単価 / 小計 */}
-            <div className="grid grid-cols-3 gap-3">
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
               <div>
                 <label className="label">
                   数量 <span className="text-red-500">*</span>
@@ -156,6 +158,7 @@ export function OrderItemsInput({ taxRate, defaultItems, onTotalChange }: Props)
                 <input
                   type="number"
                   name="item_quantity"
+                aria-label={`商品 ${index + 1} の数量`}
                   value={item.quantity}
                   onChange={(e) => updateItem(index, "quantity", parseInt(e.target.value, 10) || 1)}
                   min={1}
@@ -170,6 +173,7 @@ export function OrderItemsInput({ taxRate, defaultItems, onTotalChange }: Props)
                 <input
                   type="number"
                   name="item_unit_price"
+                aria-label={`商品 ${index + 1} の単価`}
                   value={item.unit_price}
                   onChange={(e) => updateItem(index, "unit_price", e.target.value)}
                   min={0}

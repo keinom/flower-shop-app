@@ -1,5 +1,7 @@
 "use client";
 
+import { AutoGrowTextarea } from "@/components/ui/AutoGrowTextarea";
+
 import { useState, useEffect, useRef } from "react";
 
 export interface DeliverySuggestion {
@@ -103,7 +105,7 @@ export function DeliverySuggestionInput({
 
   return (
     <div ref={containerRef} className="relative">
-      <textarea
+      <AutoGrowTextarea
         id={id}
         name={name}
         required={required}
@@ -115,8 +117,7 @@ export function DeliverySuggestionInput({
         onFocus={() => setShow(true)}
         placeholder={placeholder ?? "例: 株式会社○○ 総務部\n組織で複数行表示したい場合は改行で区切ってください"}
         className="input"
-        rows={1}
-        style={{ resize: "vertical", minHeight: "2.5rem" }}
+        rows={3}
         autoComplete="off"
       />
       <p className="text-xs text-gray-400 mt-1">

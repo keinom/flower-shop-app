@@ -197,3 +197,64 @@ body {
 }
 .tr-hover { transition: background-color 100ms; }
 .tr-hover:hover { background-color: var(--color-brand-50); }
+
+/* Shared screen UI. Print documents retain their existing geometry. */
+@media screen {
+  .app-shell { background: #f5f6f3; }
+  .app-content { min-width: 0; }
+  .app-content :where(h1) { font-size: clamp(1.3rem, 1.8vw, 1.65rem); line-height: 1.5; letter-spacing: .02em; overflow-wrap: anywhere; }
+  .app-content :where(h2) { line-height: 1.6; }
+  .app-content :where(p, dd, dt, [role="alert"]) { overflow-wrap: anywhere; }
+  .app-content .text-gray-400 { color: #667085; }
+  .app-shell :where(button, input[type="submit"]) { min-height: 44px; }
+  .app-shell :where(a, button, input, select, textarea, summary):focus-visible {
+    outline: 3px solid var(--color-brand-600); outline-offset: 3px;
+  }
+  .app-shell input.sr-only:focus-visible + div { outline: 3px solid var(--color-brand-600); outline-offset: 3px; }
+  .app-content :where(input, select, textarea) { scroll-margin-bottom: 7rem; }
+  .app-shell :where(button):disabled { cursor: not-allowed; }
+  .app-shell :where(.btn-primary, .btn-secondary, .btn-danger, .btn-ghost) {
+    min-height: 44px; gap: .45rem; padding: .65rem 1.15rem; border-radius: .65rem;
+    line-height: 1.4; flex-shrink: 0; text-align: center;
+  }
+  .app-shell .btn-primary { box-shadow: 0 2px 4px rgb(31 78 59 / .12); }
+  .app-shell .btn-ghost { color: #475467; border-color: #d0d5dd; background: #fff; }
+  .app-shell .btn-ghost:hover { background: #f3f4f6; }
+  .app-shell .input {
+    min-width: 0; min-height: 48px; padding: .65rem .85rem;
+    font-size: 1rem; line-height: 1.6; border-color: #87958c; border-radius: .6rem;
+  }
+  .app-shell .input::placeholder { color: #657168; }
+  .app-shell .input:disabled { color: #667085; }
+  .app-shell .label { font-size: .9rem; line-height: 1.6; color: #34443b; margin-bottom: .5rem; }
+  .app-shell .card { border-color: #dce3dd; box-shadow: 0 2px 5px rgb(31 48 38 / .04); }
+  .app-shell .th { color: #475467; font-size: .8rem; letter-spacing: .02em; padding: .9rem 1rem; }
+  .app-shell .td { padding: .9rem 1rem; line-height: 1.6; }
+  .app-shell .table-container { background: #fff; max-width: 100%; }
+  .app-content > div > :where(div):has(> h1),
+  .app-content > div > :where(div):has(> div > h1) { flex-wrap: wrap; gap: .85rem; }
+  .app-content > div > :where(div):has(> h1) > div { min-width: 0; flex-wrap: wrap; }
+  .app-shell .field-hint { font-size: .8rem; line-height: 1.6; color: #667085; }
+  .email-entry {
+    display: flex; width: 100%; min-height: 48px; justify-content: space-between; align-items: center;
+    gap: .8rem; padding: .65rem .85rem; border: 1px solid #87958c; border-radius: .6rem;
+    background: #fff; color: #475467; font-size: .95rem; cursor: pointer;
+  }
+  .email-entry:hover { background: var(--color-brand-50); border-color: var(--color-brand-600); }
+  .form-actions {
+    display: flex; flex-wrap: wrap; align-items: center; gap: .75rem;
+    position: sticky; bottom: 0; z-index: 10; padding: 1rem;
+    background: rgb(255 255 255 / .97); border: 1px solid #dce3dd; border-radius: .75rem;
+    box-shadow: 0 -3px 14px rgb(31 48 38 / .06);
+  }
+  .skip-link { position: fixed; left: 1rem; top: -6rem; z-index: 100; padding: .8rem 1rem; background: #fff; color: #1f4e3b; border-radius: .5rem; }
+  .skip-link:focus { top: 1rem; }
+  @media (max-width: 639px) {
+    .app-shell .form-actions > :where(button, a) { flex: 1; }
+    .app-shell :where(.card.p-6, .card.p-8) { padding: 1.15rem; }
+    .app-shell .th, .app-shell .td { padding: .75rem; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .app-shell *, .app-shell *::before, .app-shell *::after { scroll-behavior: auto !important; transition-duration: .01ms !important; animation-duration: .01ms !important; }
+  }
+}

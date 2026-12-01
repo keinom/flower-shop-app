@@ -397,7 +397,7 @@ export function ShiftPreferenceCalendar({
             </h3>
             <button
               type="button"
-              onClick={() => setEditingDate(null)}
+              aria-label="時刻編集を閉じる" onClick={() => setEditingDate(null)}
               className="text-gray-400 hover:text-gray-600 text-lg leading-none px-1"
             >
               ✕
@@ -409,7 +409,7 @@ export function ShiftPreferenceCalendar({
             <div>
               <label className="block text-sm font-semibold text-gray-700 mb-1.5">開始時刻</label>
               <select
-                value={editStart}
+                aria-label="シフトの開始時刻" value={editStart}
                 onChange={(e) => setEditStart(e.target.value)}
                 className="w-full border border-gray-300 rounded-lg px-3 py-2.5 text-base font-semibold text-gray-800 bg-white focus:outline-none focus:ring-2 focus:ring-violet-400 focus:border-violet-400"
               >
@@ -421,7 +421,7 @@ export function ShiftPreferenceCalendar({
             <div>
               <label className="block text-sm font-semibold text-gray-700 mb-1.5">終了時刻</label>
               <select
-                value={editEnd}
+                aria-label="シフトの終了時刻" value={editEnd}
                 onChange={(e) => setEditEnd(e.target.value)}
                 className="w-full border border-gray-300 rounded-lg px-3 py-2.5 text-base font-semibold text-gray-800 bg-white focus:outline-none focus:ring-2 focus:ring-violet-400 focus:border-violet-400"
               >
@@ -477,7 +477,7 @@ export function ShiftPreferenceCalendar({
             </button>
             <button
               type="button"
-              onClick={() => setEditingDate(null)}
+              aria-label="時刻編集を閉じる" onClick={() => setEditingDate(null)}
               className="px-4 py-2.5 rounded-xl border border-gray-200 text-gray-500 text-sm hover:bg-gray-50 transition-colors"
             >
               キャンセル

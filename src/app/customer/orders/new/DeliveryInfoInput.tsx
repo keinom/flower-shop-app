@@ -1,5 +1,7 @@
 "use client";
 
+import { AutoGrowTextarea } from "@/components/ui/AutoGrowTextarea";
+
 import { useState } from "react";
 
 interface CustomerInfo {
@@ -67,7 +69,7 @@ export function DeliveryInfoInput({ customer }: Props) {
         <label htmlFor="delivery_name" className="label">
           お届け先名 <span className="text-red-500">*</span>
         </label>
-        <textarea
+        <AutoGrowTextarea
           id="delivery_name"
           name="delivery_name"
           required
@@ -75,8 +77,7 @@ export function DeliveryInfoInput({ customer }: Props) {
           onChange={(e) => setDeliveryName(e.target.value)}
           placeholder="例: 株式会社○○ 総務部&#10;組織で複数行表示したい場合は改行で区切ってください"
           className="input"
-          rows={1}
-          style={{ resize: "vertical", minHeight: "2.5rem" }}
+          rows={3}
         />
       </div>
 
@@ -85,10 +86,10 @@ export function DeliveryInfoInput({ customer }: Props) {
         <label htmlFor="delivery_address" className="label">
           お届け先住所 <span className="text-red-500">*</span>
         </label>
-        <input
+        <AutoGrowTextarea rows={2}
           id="delivery_address"
           name="delivery_address"
-          type="text"
+
           required
           value={deliveryAddress}
           onChange={(e) => setDeliveryAddress(e.target.value)}
@@ -120,7 +121,7 @@ export function DeliveryInfoInput({ customer }: Props) {
           <input
             id="delivery_email"
             name="delivery_email"
-            type="email"
+            type="email" autoComplete="off" autoCapitalize="none" spellCheck={false}
             value={deliveryEmail}
             onChange={(e) => setDeliveryEmail(e.target.value)}
             placeholder="example@example.com"

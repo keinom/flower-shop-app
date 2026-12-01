@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import { usePathname } from "next/navigation";
 import { NavItem } from "./NavItem";
 import { useMailBadgeCount } from "./MailBadgeProvider";
@@ -14,15 +14,37 @@ export function MobileNav({ isAdmin, displayName }: Props) {
   // 未対応の受信メール件数（MailBadgeProvider が自動更新。取得失敗時は null → バッジ非表示）
   const unhandledMailCount = useMailBadgeCount();
   const [open, setOpen]   = useState(false);
+  const triggerRef = useRef<HTMLButtonElement>(null);
+  const panelRef = useRef<HTMLDivElement>(null);
   const pathname          = usePathname();
 
   // ページ遷移時にドロワーを閉じる
   useEffect(() => { setOpen(false); }, [pathname]);
 
-  // ドロワー開いている間はbodyスクロール禁止
   useEffect(() => {
-    document.body.style.overflow = open ? "hidden" : "";
-    return () => { document.body.style.overflow = ""; };
+    if (!open) return;
+    const previousOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    const focusable = () => Array.from(panelRef.current?.querySelectorAll<HTMLElement>('a[href], button:not(:disabled)') ?? []);
+    focusable()[0]?.focus();
+    function keydown(event: KeyboardEvent) {
+      if (event.key === "Escape") { event.preventDefault(); setOpen(false); }
+      if (event.key !== "Tab") return;
+      const items = focusable();
+      const first = items[0], last = items[items.length - 1];
+      if (event.shiftKey && document.activeElement === first) { event.preventDefault(); last?.focus(); }
+      else if (!event.shiftKey && document.activeElement === last) { event.preventDefault(); first?.focus(); }
+    }
+    const desktop = window.matchMedia("(min-width: 768px)");
+    const closeOnDesktop = () => { if (desktop.matches) setOpen(false); };
+    desktop.addEventListener("change", closeOnDesktop);
+    document.addEventListener("keydown", keydown);
+    return () => {
+      document.body.style.overflow = previousOverflow;
+      document.removeEventListener("keydown", keydown);
+      desktop.removeEventListener("change", closeOnDesktop);
+      triggerRef.current?.focus();
+    };
   }, [open]);
 
   return (
@@ -30,9 +52,12 @@ export function MobileNav({ isAdmin, displayName }: Props) {
       {/* ハンバーガーボタン（モバイルのみ表示） */}
       <button
         type="button"
+        ref={triggerRef}
         aria-label="メニューを開く"
+        aria-expanded={open}
+        aria-controls="mobile-navigation"
         onClick={() => setOpen(true)}
-        className="relative md:hidden flex items-center justify-center w-10 h-10 rounded-lg text-white/80 hover:bg-white/10 active:bg-white/20 transition-colors"
+        className="relative md:hidden flex items-center justify-center w-11 h-11 rounded-lg text-white/80 hover:bg-white/10 active:bg-white/20 transition-colors"
       >
         {/* 未対応メールがあるときはハンバーガー右上に赤い点 */}
         {unhandledMailCount != null && unhandledMailCount > 0 && (
@@ -55,6 +80,12 @@ export function MobileNav({ isAdmin, displayName }: Props) {
 
       {/* ドロワー */}
       <div
+        ref={panelRef}
+        id="mobile-navigation"
+        role="dialog"
+        aria-label="管理メニュー"
+        aria-modal={open || undefined}
+        inert={!open}
         className={`
           fixed inset-y-0 left-0 z-50 w-72 flex flex-col md:hidden
           transition-transform duration-250 ease-out
@@ -73,7 +104,7 @@ export function MobileNav({ isAdmin, displayName }: Props) {
           <button
             type="button"
             onClick={() => setOpen(false)}
-            className="flex items-center justify-center w-8 h-8 rounded-lg text-white/70 hover:bg-white/10 transition-colors flex-shrink-0"
+            className="flex items-center justify-center w-11 h-11 rounded-lg text-white/70 hover:bg-white/10 transition-colors flex-shrink-0"
             aria-label="メニューを閉じる"
           >
             <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round">

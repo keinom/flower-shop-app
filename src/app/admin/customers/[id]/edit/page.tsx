@@ -1,3 +1,5 @@
+import { ContactEmailField } from "@/components/ui/ContactEmailField";
+import { AutoGrowTextarea } from "@/components/ui/AutoGrowTextarea";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
@@ -27,7 +29,7 @@ export default async function EditCustomerPage({
   if (!customer) notFound();
 
   return (
-    <div className="space-y-5 max-w-2xl">
+    <div className="space-y-6 max-w-4xl">
       <div className="flex items-center gap-3">
         <Link
           href={`/admin/customers/${id}`}
@@ -44,7 +46,7 @@ export default async function EditCustomerPage({
         </div>
       )}
 
-      <form action={updateCustomer} className="card p-6 space-y-6">
+      <form autoComplete="off" action={updateCustomer} className="card p-6 space-y-6">
         <input type="hidden" name="id" value={customer.id} />
 
         <section className="space-y-4">
@@ -56,15 +58,14 @@ export default async function EditCustomerPage({
             <label htmlFor="name" className="label">
               顧客名 <span className="text-red-500">*</span>
             </label>
-            <textarea
+            <AutoGrowTextarea
               id="name"
               name="name"
               required
               defaultValue={customer.name ?? ""}
               placeholder="例: 株式会社○○ / 田中 花子&#10;組織で複数行表示したい場合は改行で区切ってください"
               className="input"
-              rows={1}
-              style={{ resize: "vertical", minHeight: "2.5rem" }}
+              rows={3}
             />
             <p className="text-xs text-gray-400 mt-1">
               組織顧客で納品書を複数行表示したい場合は、改行（Enter）で区切れます。
@@ -85,18 +86,11 @@ export default async function EditCustomerPage({
                 className="input"
               />
             </div>
-            <div>
+            <div className="sm:col-span-2">
               <label htmlFor="email" className="label">
                 メールアドレス
               </label>
-              <input
-                id="email"
-                name="email"
-                type="email"
-                defaultValue={customer.email ?? ""}
-                placeholder="例: info@example.com"
-                className="input"
-              />
+              <ContactEmailField id="email" name="email" defaultValue={customer.email ?? ""} />
             </div>
           </div>
 
@@ -123,7 +117,7 @@ export default async function EditCustomerPage({
           </div>
         </section>
 
-        <div className="flex gap-3 pt-2">
+        <div className="form-actions">
           <SubmitButton className="btn-primary" pendingText="保存中...">
             変更を保存
           </SubmitButton>
