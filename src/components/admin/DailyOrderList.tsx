@@ -69,6 +69,9 @@ export function DailyOrderList({ date, today, orders }: { date: string; today: s
 
 function DailyOrderRow({ order }: { order: DailyOrder }) {
   const shipping = order.order_type === "発送";
+  const ikebana = order.order_type === "生け込み";
+  const address = order.delivery_address?.trim();
+  const mapUrl = address ? `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(address)}` : null;
   const destination = order.delivery_name?.trim() || order.customers?.name || "お届け先未設定";
   const differentCustomer = order.customers && order.customers.name.trim() !== destination;
   return (
@@ -82,22 +85,23 @@ function DailyOrderRow({ order }: { order: DailyOrder }) {
         </div>
         <div className="min-w-0 space-y-1">
           <h4 className="break-words whitespace-pre-line text-base font-semibold leading-relaxed text-gray-900">{destination}</h4>
-          <p className="break-words text-sm leading-relaxed text-gray-700">
+          {!ikebana && <p className="break-words text-sm leading-relaxed text-gray-700">
             {order.product_name || "商品名未入力"}<span className="ml-2 whitespace-nowrap font-medium">× {order.quantity}</span>
-          </p>
+          </p>}
           {differentCustomer && <p className="break-words text-sm text-gray-600">注文元：<Link href={`/admin/customers/${order.customers!.id}`} className="text-brand-700 hover:underline">{order.customers!.name}</Link></p>}
           {shipping && order.delivery_date && <p className="text-sm text-gray-600">到着予定：{dateLabel(order.delivery_date)}</p>}
         </div>
         <div className="flex flex-col items-end gap-2">
           <Link href={`/admin/orders/${order.id}`} aria-label={`${destination}の注文詳細`} className="inline-flex min-h-11 items-center rounded-lg border border-gray-200 bg-white px-3 text-sm font-semibold text-brand-700 hover:bg-brand-50">詳細 →</Link>
+          {!ikebana && mapUrl && <a href={mapUrl} target="_blank" rel="noopener noreferrer" aria-label={`${destination}の住所をGoogleマップで開く（別タブ）`} className="inline-flex min-h-11 items-center rounded-lg border border-brand-200 bg-brand-50 px-3 text-sm font-semibold text-brand-800 hover:bg-brand-100">地図 ↗</a>}
           {ORDER_STATUS_UI.admin && <InlineStatusSelect orderId={order.id} currentStatus={order.status as OrderStatus} />}
         </div>
-        {order.order_type !== "生け込み" && <details className="group col-span-2 min-w-0 sm:col-span-2 sm:col-start-2">
+        {!ikebana && <details className="group col-span-2 min-w-0 sm:col-span-2 sm:col-start-2">
           <summary className="flex min-h-11 w-fit cursor-pointer list-none items-center gap-2 rounded text-sm text-gray-600 hover:text-brand-700 [&::-webkit-details-marker]:hidden">
             <span aria-hidden="true" className="group-open:hidden">＋</span><span aria-hidden="true" className="hidden group-open:inline">−</span>住所・連絡先・金額
           </summary>
           <dl className="mt-1 space-y-3 rounded-lg bg-gray-50 p-3 text-sm leading-relaxed">
-            <div><dt className="font-medium text-gray-600">住所</dt><dd className="whitespace-pre-line text-gray-900">{order.delivery_address || "未登録"}</dd></div>
+            <div><dt className="font-medium text-gray-600">住所</dt><dd className="whitespace-pre-line text-gray-900">{mapUrl ? <a href={mapUrl} target="_blank" rel="noopener noreferrer" aria-label={`${address}をGoogleマップで開く（別タブ）`} className="inline-flex min-h-11 items-center break-words text-brand-700 underline underline-offset-4 hover:text-brand-900">{address} ↗</a> : "未登録"}</dd></div>
             <div><dt className="font-medium text-gray-600">電話番号</dt><dd className="text-gray-900">{order.delivery_phone || "未登録"}</dd></div>
             <div><dt className="font-medium text-gray-600">金額</dt><dd className="font-semibold text-gray-900">{order.total_amount == null ? "未入力" : `¥${order.total_amount.toLocaleString("ja-JP")}`}</dd></div>
           </dl>
