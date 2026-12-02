@@ -240,7 +240,7 @@ export function AdminOrderFormClient({ customers, today, taxRate, presetCustomer
           <p className="label">注文種別 <span className="text-red-500">*</span></p>
           <OrderTypeSelector compact defaultValue={copyDefaults?.order_type ?? "配達"} onChange={setOrderType} />
         </div>
-      <div className="grid gap-6 md:grid-cols-2">
+      <div className="space-y-6">
       <section className="space-y-3">
         <div className="border-b pb-2">
           <h3 className="text-sm font-semibold text-gray-700">
@@ -414,6 +414,58 @@ export function AdminOrderFormClient({ customers, today, taxRate, presetCustomer
           />
         </div>
 
+        <div>
+          <label htmlFor="delivery_postal_code" className="label">郵便番号</label>
+          <PostalCodeInput
+            id="delivery_postal_code"
+            name="delivery_postal_code"
+            value={deliveryPostalCode}
+            onChange={setDeliveryPostalCode}
+            onAddressFound={(addr) => setDeliveryAddress(addr)}
+          />
+        </div>
+
+        <div>
+          <label htmlFor="delivery_address" className="label">
+            お届け先住所
+          </label>
+          <AutoGrowTextarea rows={2}
+            id="delivery_address"
+            name="delivery_address"
+
+            value={deliveryAddress}
+            onChange={(e) => setDeliveryAddress(e.target.value)}
+            placeholder="例: 東京都千代田区1-1-1 ○○ビル1F"
+            className="input"
+          />
+        </div>
+
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div>
+            <label htmlFor="delivery_phone" className="label">電話番号</label>
+            <input
+              id="delivery_phone"
+              name="delivery_phone"
+              type="tel"
+              value={deliveryPhone}
+              onChange={(e) => setDeliveryPhone(e.target.value)}
+              placeholder="03-0000-0000"
+              className="input"
+            />
+          </div>
+          <div>
+            <label htmlFor="delivery_email" className="label">メールアドレス</label>
+            <input
+              id="delivery_email"
+              name="delivery_email"
+              type="email" autoComplete="off" autoCapitalize="none" spellCheck={false}
+              value={deliveryEmail}
+              onChange={(e) => setDeliveryEmail(e.target.value)}
+              placeholder="example@example.com"
+              className="input"
+            />
+          </div>
+        </div>
       </section>
       </div>
       <section className="space-y-3" aria-labelledby="order-items-heading" aria-describedby="order-items-help">
@@ -491,61 +543,6 @@ export function AdminOrderFormClient({ customers, today, taxRate, presetCustomer
             />
           </div>
         )}
-        </OrderEntryDetails>
-        <OrderEntryDetails title="お届け先の住所・連絡先" description="郵便番号・住所・電話・メール" initialOpen={Boolean(copyDefaults?.delivery_address || copyDefaults?.delivery_postal_code || copyDefaults?.delivery_phone || copyDefaults?.delivery_email)}>
-        <div>
-          <label htmlFor="delivery_postal_code" className="label">郵便番号</label>
-          <PostalCodeInput
-            id="delivery_postal_code"
-            name="delivery_postal_code"
-            value={deliveryPostalCode}
-            onChange={setDeliveryPostalCode}
-            onAddressFound={(addr) => setDeliveryAddress(addr)}
-          />
-        </div>
-
-        <div>
-          <label htmlFor="delivery_address" className="label">
-            お届け先住所
-          </label>
-          <AutoGrowTextarea rows={2}
-            id="delivery_address"
-            name="delivery_address"
-
-            value={deliveryAddress}
-            onChange={(e) => setDeliveryAddress(e.target.value)}
-            placeholder="例: 東京都千代田区1-1-1 ○○ビル1F"
-            className="input"
-          />
-        </div>
-
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-          <div>
-            <label htmlFor="delivery_phone" className="label">電話番号</label>
-            <input
-              id="delivery_phone"
-              name="delivery_phone"
-              type="tel"
-              value={deliveryPhone}
-              onChange={(e) => setDeliveryPhone(e.target.value)}
-              placeholder="03-0000-0000"
-              className="input"
-            />
-          </div>
-          <div>
-            <label htmlFor="delivery_email" className="label">メールアドレス</label>
-            <input
-              id="delivery_email"
-              name="delivery_email"
-              type="email" autoComplete="off" autoCapitalize="none" spellCheck={false}
-              value={deliveryEmail}
-              onChange={(e) => setDeliveryEmail(e.target.value)}
-              placeholder="example@example.com"
-              className="input"
-            />
-          </div>
-        </div>
-
         </OrderEntryDetails>
         {mode === "new" && <OrderEntryDetails title="新規顧客の連絡先" description="顧客台帳に登録する住所・電話・メール・備考">
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
