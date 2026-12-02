@@ -1,5 +1,6 @@
 "use client";
 
+import { OrderEntryDetails } from "./OrderEntryDetails";
 import { useState, useEffect } from "react";
 
 interface OrderItem {
@@ -17,6 +18,7 @@ interface DefaultItem {
 }
 
 interface Props {
+  compact?: boolean;
   taxRate: number;
   defaultItems?: DefaultItem[];
   onTotalChange?: (totalInclTax: number) => void;
@@ -38,7 +40,7 @@ function toFormItem(item: DefaultItem): OrderItem {
   };
 }
 
-export function OrderItemsInput({ taxRate, defaultItems, onTotalChange }: Props) {
+export function OrderItemsInput({ taxRate, defaultItems, onTotalChange, compact = false }: Props) {
   const [items, setItems] = useState<OrderItem[]>(
     defaultItems && defaultItems.length > 0
       ? defaultItems.map(toFormItem)
@@ -92,6 +94,24 @@ export function OrderItemsInput({ taxRate, defaultItems, onTotalChange }: Props)
         const incl = subtotalIncl(item);
         const hasPrice = item.unit_price !== "" && getPrice(item) > 0;
 
+        const descriptionField = (
+            <div>
+              <label className="label">
+                内容・アレンジの説明
+                <span className="text-gray-400 text-xs font-normal ml-1">（任意）</span>
+              </label>
+              <input
+                type="text"
+                name="item_description"
+                aria-label={`商品 ${index + 1} の内容・アレンジの説明`}
+                value={item.description}
+                onChange={(e) => updateItem(index, "description", e.target.value)}
+                placeholder="例: 白バラ中心のラウンドブーケ、リボン付き"
+                className="input"
+              />
+            </div>
+        );
+
         return (
           <div
             key={index}
@@ -132,25 +152,14 @@ export function OrderItemsInput({ taxRate, defaultItems, onTotalChange }: Props)
               />
             </div>
 
-            {/* 説明 */}
-            <div>
-              <label className="label">
-                内容・アレンジの説明
-                <span className="text-gray-400 text-xs font-normal ml-1">（任意）</span>
-              </label>
-              <input
-                type="text"
-                name="item_description"
-                aria-label={`商品 ${index + 1} の内容・アレンジの説明`}
-                value={item.description}
-                onChange={(e) => updateItem(index, "description", e.target.value)}
-                placeholder="例: 白バラ中心のラウンドブーケ、リボン付き"
-                className="input"
-              />
-            </div>
+            {compact ? (
+              <OrderEntryDetails title="内容・アレンジの説明" initialOpen={Boolean(item.description)}>
+                {descriptionField}
+              </OrderEntryDetails>
+            ) : descriptionField}
 
             {/* 数量 / 単価 / 小計 */}
-            <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+            <div className={`grid gap-3 ${compact ? "grid-cols-2" : "grid-cols-1 sm:grid-cols-3"}`}>
               <div>
                 <label className="label">
                   数量 <span className="text-red-500">*</span>
@@ -168,7 +177,7 @@ export function OrderItemsInput({ taxRate, defaultItems, onTotalChange }: Props)
               </div>
               <div>
                 <label className="label">
-                  単価（税抜・円） <span className="text-gray-400 text-xs font-normal ml-1">（任意）</span>
+                  単価（税抜・円） {!compact && <span className="text-gray-400 text-xs font-normal ml-1">（任意）</span>}
                 </label>
                 <input
                   type="number"
@@ -181,7 +190,7 @@ export function OrderItemsInput({ taxRate, defaultItems, onTotalChange }: Props)
                   className="input"
                 />
               </div>
-              <div>
+              {!compact && <div>
                 <p className="label text-gray-400">小計（税込）</p>
                 <p className="py-2 px-3 text-sm font-semibold text-gray-700 bg-white border border-gray-200 rounded-md">
                   {hasPrice
@@ -194,7 +203,7 @@ export function OrderItemsInput({ taxRate, defaultItems, onTotalChange }: Props)
                     税抜 ¥{excl.toLocaleString("ja-JP")}
                   </p>
                 )}
-              </div>
+              </div>}
             </div>
           </div>
         );
@@ -210,7 +219,7 @@ export function OrderItemsInput({ taxRate, defaultItems, onTotalChange }: Props)
       </button>
 
       {/* 金額サマリー */}
-      <div className="rounded-lg border border-brand-200 overflow-hidden">
+      {!compact && <div className="rounded-lg border border-brand-200 overflow-hidden">
         <div className="flex justify-between items-center px-4 py-2.5 text-sm bg-white">
           <span className="text-gray-600">小計（税抜）</span>
           <span className="text-gray-700">¥{grandExcl.toLocaleString("ja-JP")}</span>
@@ -225,7 +234,7 @@ export function OrderItemsInput({ taxRate, defaultItems, onTotalChange }: Props)
             ¥{grandIncl.toLocaleString("ja-JP")}
           </span>
         </div>
-      </div>
+      </div>}
     </div>
   );
 }
