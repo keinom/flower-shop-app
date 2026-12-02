@@ -10,6 +10,7 @@ import { ORDER_PURPOSES } from "@/lib/constants";
 import { DeliveryTimeInput } from "@/components/ui/DeliveryTimeInput";
 import { OrderTypeSelector } from "@/components/ui/OrderTypeSelector";
 import { createAdminOrder, type CreateAdminOrderState } from "@/app/admin/orders/new/actions";
+import { OrderEntryDetails } from "./OrderEntryDetails";
 import { OrderItemsInput } from "@/components/admin/OrderItemsInput";
 import { OrderTotalBar } from "@/components/admin/OrderTotalBar";
 import { ShippingFeeSelector } from "@/components/admin/ShippingFeeSelector";
@@ -211,44 +212,48 @@ export function AdminOrderFormClient({ customers, today, taxRate, presetCustomer
       ref={formRef}
       action={formAction}
       onSubmit={onSubmit}
+      onInvalidCapture={(event) => {
+        let details = (event.target as HTMLElement).closest("details");
+        while (details) {
+          details.open = true;
+          details = details.parentElement?.closest("details") ?? null;
+        }
+      }}
       className="space-y-5"
       onKeyDown={preventEnterSubmit}
     >
       <input type="hidden" name="idempotency_key" value={frozenKey} />
       {state.error && (
-        <div className="p-3 bg-red-50 border border-red-200 rounded-md text-sm text-red-700">
+        <div role="alert" className="p-3 bg-red-50 border border-red-200 rounded-md text-sm text-red-700">
           {state.error}
         </div>
       )}
 
       <input type="hidden" name="customer_type" value={mode} />
 
-      {/* ══════════════════════════════════════════
-          注文種別
-      ══════════════════════════════════════════ */}
-      <section className="card p-5 space-y-3">
-        <h2 className="text-sm font-semibold text-gray-700 border-b pb-2">
-          注文種別 <span className="text-red-500">*</span>
-        </h2>
-        <OrderTypeSelector defaultValue={copyDefaults?.order_type ?? "配達"} onChange={setOrderType} />
-      </section>
-
-      {/* ══════════════════════════════════════════
-          お届け主（注文主・ギフト納品書の贈り主）
-      ══════════════════════════════════════════ */}
-      <section className="card p-5 space-y-4">
+      <section className="card p-4 sm:p-5 space-y-6" aria-labelledby="basic-order-heading">
+        <div>
+          <h2 id="basic-order-heading" className="text-base font-bold text-gray-900">基本情報</h2>
+          <p className="mt-1 text-sm text-gray-600">このエリアの入力で注文を作成できます。<span className="text-red-500">*</span> は必須です。</p>
+        </div>
+        <div className="space-y-2">
+          <p className="label">注文種別 <span className="text-red-500">*</span></p>
+          <OrderTypeSelector compact defaultValue={copyDefaults?.order_type ?? "配達"} onChange={setOrderType} />
+        </div>
+      <div className="grid gap-6 md:grid-cols-2">
+      <section className="space-y-3">
         <div className="border-b pb-2">
-          <h2 className="text-sm font-semibold text-gray-700">
-            お届け主
+          <h3 className="text-sm font-semibold text-gray-700">
+            1. 顧客（注文主） <span className="text-red-500">*</span>
             {mode === "existing" && selectedCustomer && (
               <span className="ml-2 text-xs font-normal text-gray-400">既存顧客</span>
             )}
             {mode === "new" && (
               <span className="ml-2 text-xs font-normal text-emerald-600">新規顧客</span>
             )}
-          </h2>
+          </h3>
           <p className="text-xs text-gray-500 mt-1">
-            注文者として登録される顧客。ギフト納品書では「贈り主」として印字されます。
+            既存の顧客を選ぶか、新しい顧客名を入力してください。
           </p>
         </div>
 
@@ -281,59 +286,10 @@ export function AdminOrderFormClient({ customers, today, taxRate, presetCustomer
               <AutoGrowTextarea
                 id="new_customer_name"
                 name="new_customer_name"
+                required
                 value={newName}
                 onChange={(e) => setNewName(e.target.value)}
                 placeholder="例：株式会社〇〇"
-                className="input"
-              />
-            </div>
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-              <div>
-                <label className="label" htmlFor="new_customer_phone">電話番号</label>
-                <input
-                  id="new_customer_phone"
-                  name="new_customer_phone"
-                  type="tel"
-                  value={newPhone}
-                  onChange={(e) => setNewPhone(e.target.value)}
-                  placeholder="03-0000-0000"
-                  className="input"
-                />
-              </div>
-              <div>
-                <label className="label" htmlFor="new_customer_email">メールアドレス</label>
-                <ContactEmailField id="new_customer_email" name="new_customer_email" value={newEmail} onValueChange={setNewEmail} />
-              </div>
-            </div>
-            <div>
-              <label className="label" htmlFor="new_customer_postal_code">郵便番号</label>
-              <PostalCodeInput
-                id="new_customer_postal_code"
-                name="new_customer_postal_code"
-                value={newPostalCode}
-                onChange={setNewPostalCode}
-                onAddressFound={(addr) => setNewAddress(addr)}
-              />
-            </div>
-            <div>
-              <label className="label" htmlFor="new_customer_address">住所</label>
-              <AutoGrowTextarea rows={2}
-                id="new_customer_address"
-                name="new_customer_address"
-
-                value={newAddress}
-                onChange={(e) => setNewAddress(e.target.value)}
-                placeholder="東京都〇〇区1-1-1"
-                className="input"
-              />
-            </div>
-            <div>
-              <label className="label" htmlFor="new_customer_notes">備考</label>
-              <input
-                id="new_customer_notes"
-                name="new_customer_notes"
-                type="text"
-                placeholder="担当者名、特記事項など"
                 className="input"
               />
             </div>
@@ -366,15 +322,16 @@ export function AdminOrderFormClient({ customers, today, taxRate, presetCustomer
                   filteredCustomers.map((c) => (
                     <li
                       key={c.id}
-                      onMouseDown={() => selectCustomer(c)}
-                      className="px-3 py-2.5 hover:bg-brand-50 cursor-pointer border-b border-gray-50"
+                      className="border-b border-gray-50"
                     >
+                      <button type="button" onClick={() => selectCustomer(c)} className="w-full min-h-11 px-3 py-2.5 text-left hover:bg-brand-50">
                       <div className="font-medium text-gray-900 text-sm">{c.name}</div>
                       {(c.phone || c.email) && (
                         <div className="text-xs text-gray-400 mt-0.5">
                           {[c.phone, c.email].filter(Boolean).join(" / ")}
                         </div>
                       )}
+                      </button>
                     </li>
                   ))
                 ) : (
@@ -386,15 +343,16 @@ export function AdminOrderFormClient({ customers, today, taxRate, presetCustomer
                 )}
                 {searchQuery.trim() && (
                   <li
-                    onMouseDown={switchToNewCustomer}
-                    className="px-3 py-2.5 cursor-pointer bg-emerald-50/40 hover:bg-emerald-50 border-t border-emerald-200"
+                    className="border-t border-emerald-200"
                   >
+                    <button type="button" onClick={switchToNewCustomer} className="w-full min-h-11 px-3 py-2.5 text-left bg-emerald-50/40 hover:bg-emerald-50">
                     <div className="text-sm font-medium text-emerald-700">
                       ✨「{searchQuery.trim()}」を新規顧客として登録
                     </div>
                     <div className="text-xs text-emerald-600/80 mt-0.5">
-                      連絡先・住所などの追加情報を下に入力できます
+                      名前だけで登録できます。連絡先は後から追加できます
                     </div>
+                    </button>
                   </li>
                 )}
               </ul>
@@ -410,13 +368,13 @@ export function AdminOrderFormClient({ customers, today, taxRate, presetCustomer
           <div className="bg-brand-50 border border-brand-100 rounded-md p-3 text-sm flex items-start justify-between gap-3">
             <div className="flex-1 min-w-0 space-y-1.5">
               <p className="font-medium text-brand-800">{selectedCustomer.name}</p>
-              <div className="text-xs text-gray-500 space-y-1">
+              <details className="text-xs text-gray-500"><summary className="cursor-pointer py-1">登録済みの連絡先</summary>              <div className="text-xs text-gray-500 space-y-1">
                 {selectedCustomer.phone && <p>📞 {selectedCustomer.phone}</p>}
                 {selectedCustomer.email && <p>✉ {selectedCustomer.email}</p>}
                 {(selectedCustomer.postal_code || selectedCustomer.address) && (
                   <p>📍 {selectedCustomer.postal_code ? `〒${selectedCustomer.postal_code} ` : ""}{selectedCustomer.address}</p>
                 )}
-              </div>
+              </div></details>
             </div>
             <button
               type="button"
@@ -428,39 +386,17 @@ export function AdminOrderFormClient({ customers, today, taxRate, presetCustomer
           </div>
         )}
 
-        {/* 印刷用 送り主名（任意）: ギフト納品書の贈り主欄を上書き */}
-        <div>
-          <label htmlFor="print_sender_name" className="label">
-            印刷用 送り主名 <span className="text-gray-400 text-xs font-normal ml-1">（任意・ギフト納品書のみ）</span>
-          </label>
-          <AutoGrowTextarea
-            id="print_sender_name"
-            name="print_sender_name"
-            value={printSenderName}
-            onChange={(e) => setPrintSenderName(e.target.value)}
-            placeholder="ギフト納品書の「贈り主」欄に印字する名前を上書きする場合のみ入力"
-            className="input"
-            rows={3}
-          />
-          <p className="text-xs text-gray-400 mt-1">
-            空欄の場合は上の顧客名がそのまま「贈り主」として印字されます。顧客紐付けには影響しません。改行（Enter）で複数行も可。
-          </p>
-        </div>
       </section>
-
-      {/* ══════════════════════════════════════════
-          お届け先情報
-      ══════════════════════════════════════════ */}
-      <section className="card p-5 space-y-4">
-        <div className="flex items-center justify-between border-b pb-2">
-          <h2 className="text-sm font-semibold text-gray-700">お届け先情報</h2>
+      <section className="space-y-3">
+        <div className="flex flex-wrap items-center justify-between gap-2 border-b pb-2">
+          <h3 className="text-sm font-semibold text-gray-700">2. お届け先 <span className="text-red-500">*</span></h3>
           <button
             type="button"
             onClick={reflectCustomerInfo}
             disabled={!canReflect}
             className="text-xs text-brand-600 hover:text-brand-800 font-medium border border-brand-200 rounded px-2.5 py-1 bg-brand-50 hover:bg-brand-100 transition-colors disabled:opacity-40 disabled:cursor-not-allowed"
           >
-            顧客情報をそのまま反映
+            顧客と同じ内容を入力
           </button>
         </div>
 
@@ -478,59 +414,25 @@ export function AdminOrderFormClient({ customers, today, taxRate, presetCustomer
           />
         </div>
 
-        <div>
-          <label htmlFor="delivery_postal_code" className="label">郵便番号</label>
-          <PostalCodeInput
-            id="delivery_postal_code"
-            name="delivery_postal_code"
-            value={deliveryPostalCode}
-            onChange={setDeliveryPostalCode}
-            onAddressFound={(addr) => setDeliveryAddress(addr)}
-          />
+      </section>
+      </div>
+      <section className="space-y-3" aria-labelledby="order-items-heading" aria-describedby="order-items-help">
+        <h3 id="order-items-heading" className="text-sm font-semibold text-gray-700 border-b pb-2">
+          3. 商品情報 <span className="text-red-500">*</span>
+        </h3>
+        <p id="order-items-help" className="text-sm leading-relaxed text-gray-600">
+          1件以上入力してください。商品名・説明・単価（1円以上）のいずれかが必要です。
+        </p>
+        <OrderItemsInput compact taxRate={taxRate} defaultItems={copyDefaults?.items} onTotalChange={setItemsTotal} />
+      </section>
+      </section>
+
+      <section className="space-y-3" aria-labelledby="extra-order-heading">
+        <div className="px-1">
+          <h2 id="extra-order-heading" className="text-base font-bold text-gray-900">追加情報</h2>
+          <p className="mt-1 text-sm text-gray-600">分かっている内容を記録してください。必要な欄だけ開けます。</p>
         </div>
-
-        <div>
-          <label htmlFor="delivery_address" className="label">
-            お届け先住所
-          </label>
-          <AutoGrowTextarea rows={2}
-            id="delivery_address"
-            name="delivery_address"
-
-            value={deliveryAddress}
-            onChange={(e) => setDeliveryAddress(e.target.value)}
-            placeholder="例: 東京都千代田区1-1-1 ○○ビル1F"
-            className="input"
-          />
-        </div>
-
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-          <div>
-            <label htmlFor="delivery_phone" className="label">電話番号</label>
-            <input
-              id="delivery_phone"
-              name="delivery_phone"
-              type="tel"
-              value={deliveryPhone}
-              onChange={(e) => setDeliveryPhone(e.target.value)}
-              placeholder="03-0000-0000"
-              className="input"
-            />
-          </div>
-          <div>
-            <label htmlFor="delivery_email" className="label">メールアドレス</label>
-            <input
-              id="delivery_email"
-              name="delivery_email"
-              type="email" autoComplete="off" autoCapitalize="none" spellCheck={false}
-              value={deliveryEmail}
-              onChange={(e) => setDeliveryEmail(e.target.value)}
-              placeholder="example@example.com"
-              className="input"
-            />
-          </div>
-        </div>
-
+        <OrderEntryDetails title="お届け日時" description="日報に表示するには、お届け日（発送は発送日）を入力" initialOpen={Boolean(copyDefaults?.delivery_time_start || copyDefaults?.delivery_time_end)}>
         {/* 発送注文: 発送日・締め切り時刻 */}
         {orderType === "発送" && (
           <div className="border border-violet-200 rounded-lg p-4 bg-violet-50 space-y-3">
@@ -589,19 +491,115 @@ export function AdminOrderFormClient({ customers, today, taxRate, presetCustomer
             />
           </div>
         )}
-      </section>
+        </OrderEntryDetails>
+        <OrderEntryDetails title="お届け先の住所・連絡先" description="郵便番号・住所・電話・メール" initialOpen={Boolean(copyDefaults?.delivery_address || copyDefaults?.delivery_postal_code || copyDefaults?.delivery_phone || copyDefaults?.delivery_email)}>
+        <div>
+          <label htmlFor="delivery_postal_code" className="label">郵便番号</label>
+          <PostalCodeInput
+            id="delivery_postal_code"
+            name="delivery_postal_code"
+            value={deliveryPostalCode}
+            onChange={setDeliveryPostalCode}
+            onAddressFound={(addr) => setDeliveryAddress(addr)}
+          />
+        </div>
 
-      {/* ══════════════════════════════════════════
-          商品情報
-      ══════════════════════════════════════════ */}
-      <section className="card p-5 space-y-4" aria-labelledby="order-items-heading" aria-describedby="order-items-help">
-        <h2 id="order-items-heading" className="text-sm font-semibold text-gray-700 border-b pb-2">
-          商品情報 <span className="text-red-500">*</span>
-        </h2>
-        <p id="order-items-help" className="text-sm leading-relaxed text-gray-600">
-          1件以上入力してください。商品名・説明・単価（1円以上）のいずれかが必要です。
-        </p>
-        <OrderItemsInput taxRate={taxRate} defaultItems={copyDefaults?.items} onTotalChange={setItemsTotal} />
+        <div>
+          <label htmlFor="delivery_address" className="label">
+            お届け先住所
+          </label>
+          <AutoGrowTextarea rows={2}
+            id="delivery_address"
+            name="delivery_address"
+
+            value={deliveryAddress}
+            onChange={(e) => setDeliveryAddress(e.target.value)}
+            placeholder="例: 東京都千代田区1-1-1 ○○ビル1F"
+            className="input"
+          />
+        </div>
+
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div>
+            <label htmlFor="delivery_phone" className="label">電話番号</label>
+            <input
+              id="delivery_phone"
+              name="delivery_phone"
+              type="tel"
+              value={deliveryPhone}
+              onChange={(e) => setDeliveryPhone(e.target.value)}
+              placeholder="03-0000-0000"
+              className="input"
+            />
+          </div>
+          <div>
+            <label htmlFor="delivery_email" className="label">メールアドレス</label>
+            <input
+              id="delivery_email"
+              name="delivery_email"
+              type="email" autoComplete="off" autoCapitalize="none" spellCheck={false}
+              value={deliveryEmail}
+              onChange={(e) => setDeliveryEmail(e.target.value)}
+              placeholder="example@example.com"
+              className="input"
+            />
+          </div>
+        </div>
+
+        </OrderEntryDetails>
+        {mode === "new" && <OrderEntryDetails title="新規顧客の連絡先" description="顧客台帳に登録する住所・電話・メール・備考">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div>
+                <label className="label" htmlFor="new_customer_phone">電話番号</label>
+                <input
+                  id="new_customer_phone"
+                  name="new_customer_phone"
+                  type="tel"
+                  value={newPhone}
+                  onChange={(e) => setNewPhone(e.target.value)}
+                  placeholder="03-0000-0000"
+                  className="input"
+                />
+              </div>
+              <div>
+                <label className="label" htmlFor="new_customer_email">メールアドレス</label>
+                <ContactEmailField id="new_customer_email" name="new_customer_email" value={newEmail} onValueChange={setNewEmail} />
+              </div>
+            </div>
+            <div>
+              <label className="label" htmlFor="new_customer_postal_code">郵便番号</label>
+              <PostalCodeInput
+                id="new_customer_postal_code"
+                name="new_customer_postal_code"
+                value={newPostalCode}
+                onChange={setNewPostalCode}
+                onAddressFound={(addr) => setNewAddress(addr)}
+              />
+            </div>
+            <div>
+              <label className="label" htmlFor="new_customer_address">住所</label>
+              <AutoGrowTextarea rows={2}
+                id="new_customer_address"
+                name="new_customer_address"
+
+                value={newAddress}
+                onChange={(e) => setNewAddress(e.target.value)}
+                placeholder="東京都〇〇区1-1-1"
+                className="input"
+              />
+            </div>
+            <div>
+              <label className="label" htmlFor="new_customer_notes">備考</label>
+              <input
+                id="new_customer_notes"
+                name="new_customer_notes"
+                type="text"
+                placeholder="担当者名、特記事項など"
+                className="input"
+              />
+            </div>
+        </OrderEntryDetails>}
+        <OrderEntryDetails title="用途・メッセージ・備考" description="制作やお届けのために残す情報" initialOpen={Boolean(copyDefaults?.purpose || copyDefaults?.message_card || copyDefaults?.remarks)}>
         <div>
           <label htmlFor="purpose" className="label">用途</label>
           <select id="purpose" name="purpose" className="input" defaultValue={copyDefaults?.purpose ?? ""}>
@@ -611,22 +609,6 @@ export function AdminOrderFormClient({ customers, today, taxRate, presetCustomer
             ))}
           </select>
         </div>
-      </section>
-
-      {/* ══════════════════════════════════════════
-          配送料
-      ══════════════════════════════════════════ */}
-      <ShippingFeeSelector
-        deliveryAddress={deliveryAddress}
-        onFeeChange={setShippingFee}
-        defaultShipping={copyDefaults?.shipping}
-      />
-
-      {/* ══════════════════════════════════════════
-          メッセージカード
-      ══════════════════════════════════════════ */}
-      <section className="card p-5 space-y-4">
-        <h2 className="text-sm font-semibold text-gray-700 border-b pb-2">メッセージカード</h2>
         <div>
           <label htmlFor="message_card" className="label">
             カード内容
@@ -641,13 +623,6 @@ export function AdminOrderFormClient({ customers, today, taxRate, presetCustomer
             className="input resize-none"
           />
         </div>
-      </section>
-
-      {/* ══════════════════════════════════════════
-          備考・ご要望
-      ══════════════════════════════════════════ */}
-      <section className="card p-5 space-y-4">
-        <h2 className="text-sm font-semibold text-gray-700 border-b pb-2">備考・ご要望</h2>
         <div>
           <label htmlFor="remarks" className="label">
             備考・ご要望
@@ -662,6 +637,33 @@ export function AdminOrderFormClient({ customers, today, taxRate, presetCustomer
             className="input resize-none"
           />
         </div>
+        </OrderEntryDetails>
+        <OrderEntryDetails title="印刷用の送り主名" description="ギフト納品書の名前を変える場合" initialOpen={Boolean(copyDefaults?.print_sender_name)}>
+        {/* 印刷用 送り主名（任意）: ギフト納品書の贈り主欄を上書き */}
+        <div>
+          <label htmlFor="print_sender_name" className="label">
+            印刷用 送り主名 <span className="text-gray-400 text-xs font-normal ml-1">（任意・ギフト納品書のみ）</span>
+          </label>
+          <AutoGrowTextarea
+            id="print_sender_name"
+            name="print_sender_name"
+            value={printSenderName}
+            onChange={(e) => setPrintSenderName(e.target.value)}
+            placeholder="ギフト納品書の「贈り主」欄に印字する名前を上書きする場合のみ入力"
+            className="input"
+            rows={3}
+          />
+          <p className="text-xs text-gray-400 mt-1">
+            空欄の場合は上の顧客名がそのまま「贈り主」として印字されます。顧客紐付けには影響しません。改行（Enter）で複数行も可。
+          </p>
+        </div>
+        </OrderEntryDetails>
+      <ShippingFeeSelector
+        deliveryAddress={deliveryAddress}
+        onFeeChange={setShippingFee}
+        defaultShipping={copyDefaults?.shipping}
+      />
+
       </section>
 
       {/* ── 新規顧客の重複警告（顧客も注文も作成していない）── */}

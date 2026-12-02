@@ -33,6 +33,7 @@ import { DeleteAdminButton } from "../src/components/admin/DeleteAdminButton";
 import { RecurringTemplateFormClient } from "../src/app/admin/recurring/new/RecurringTemplateFormClient";
 import { NewOrderFormClient } from "../src/app/customer/orders/new/NewOrderFormClient";
 import type { DuplicateCustomer } from "../src/lib/customerDuplicates";
+import { preventEnterSubmit } from "../src/lib/formKeyboard";
 
 let passed = 0;
 function t(name: string, fn: () => void) {
@@ -42,6 +43,26 @@ function t(name: string, fn: () => void) {
 }
 const root = join(__dirname, "..");
 const KEY = "11111111-2222-4333-8444-555555555555";
+
+t("Enter は入力欄の誤送信を防ぎ、顧客選択・開閉・改行・送信は妨げない", () => {
+  for (const [tagName, type, interactive, expected] of [
+    ["INPUT", "text", false, true],
+    ["TEXTAREA", "", false, false],
+    ["BUTTON", "button", true, false],
+    ["BUTTON", "submit", true, false],
+    ["SUMMARY", "", true, false],
+    ["SPAN", "", true, false],
+    ["A", "", true, false],
+  ] as const) {
+    let prevented = false;
+    preventEnterSubmit({
+      key: "Enter",
+      target: { tagName, type, closest: () => interactive ? {} : null },
+      preventDefault: () => { prevented = true; },
+    } as unknown as Parameters<typeof preventEnterSubmit>[0]);
+    assert.equal(prevented, expected, `${tagName} ${type}`);
+  }
+});
 
 console.log("SubmitButton");
 t("通常時は押せる（disabled なし）・文言はそのまま", () => {
