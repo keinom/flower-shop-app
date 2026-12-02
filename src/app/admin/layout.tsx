@@ -1,6 +1,7 @@
 import { redirect } from "next/navigation";
 import { getCurrentUserProfile } from "@/lib/supabase/server";
 import { logout } from "@/app/login/actions";
+import { LogoutButton } from "@/components/ui/LogoutButton";
 import { NavItem } from "@/components/admin/NavItem";
 import { MobileNav } from "@/components/admin/MobileNav";
 import { MailBadgeProvider } from "@/components/admin/MailBadgeProvider";
@@ -98,17 +99,7 @@ export default async function AdminLayout({
                 className="hidden sm:block"
               />
               <form action={logout}>
-                <button
-                  type="submit"
-                  className="text-xs font-medium px-3 py-1.5 rounded-md transition-all hover:bg-white/10"
-                  style={{
-                    color: "rgba(255,255,255,0.7)",
-                    border: "1px solid rgba(255,255,255,0.2)",
-                    background: "rgba(255,255,255,0.05)",
-                  }}
-                >
-                  ログアウト
-                </button>
+                <LogoutButton />
               </form>
             </div>
 
