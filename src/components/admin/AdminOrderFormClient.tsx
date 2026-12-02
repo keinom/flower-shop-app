@@ -594,8 +594,13 @@ export function AdminOrderFormClient({ customers, today, taxRate, presetCustomer
       {/* ══════════════════════════════════════════
           商品情報
       ══════════════════════════════════════════ */}
-      <section className="card p-5 space-y-4">
-        <h2 className="text-sm font-semibold text-gray-700 border-b pb-2">商品情報</h2>
+      <section className="card p-5 space-y-4" aria-labelledby="order-items-heading" aria-describedby="order-items-help">
+        <h2 id="order-items-heading" className="text-sm font-semibold text-gray-700 border-b pb-2">
+          商品情報 <span className="text-red-500">*</span>
+        </h2>
+        <p id="order-items-help" className="text-sm leading-relaxed text-gray-600">
+          1件以上入力してください。商品名・説明・単価（1円以上）のいずれかが必要です。
+        </p>
         <OrderItemsInput taxRate={taxRate} defaultItems={copyDefaults?.items} onTotalChange={setItemsTotal} />
         <div>
           <label htmlFor="purpose" className="label">用途</label>
