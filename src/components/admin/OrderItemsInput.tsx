@@ -1,7 +1,7 @@
 "use client";
 
 import { OrderEntryDetails } from "./OrderEntryDetails";
-import { useState, useEffect } from "react";
+import { useState, useEffect, useId } from "react";
 
 interface OrderItem {
   product_name: string;
@@ -18,6 +18,8 @@ interface DefaultItem {
 }
 
 interface Props {
+  requireProductName?: boolean;
+  productNamePresets?: readonly string[];
   compact?: boolean;
   taxRate: number;
   defaultItems?: DefaultItem[];
@@ -40,7 +42,9 @@ function toFormItem(item: DefaultItem): OrderItem {
   };
 }
 
-export function OrderItemsInput({ taxRate, defaultItems, onTotalChange, compact = false }: Props) {
+export function OrderItemsInput({ taxRate, defaultItems, onTotalChange, compact = false, requireProductName = false, productNamePresets = [] }: Props) {
+  const fieldId = useId();
+  const [showNameErrors, setShowNameErrors] = useState(false);
   const [items, setItems] = useState<OrderItem[]>(
     defaultItems && defaultItems.length > 0
       ? defaultItems.map(toFormItem)
@@ -93,6 +97,8 @@ export function OrderItemsInput({ taxRate, defaultItems, onTotalChange, compact 
         const excl = subtotalExcl(item);
         const incl = subtotalIncl(item);
         const hasPrice = item.unit_price !== "" && getPrice(item) > 0;
+        const nameId = `${fieldId}-product-${index}`;
+        const nameMissing = requireProductName && showNameErrors && !item.product_name.trim();
 
         const descriptionField = (
             <div>
@@ -138,18 +144,39 @@ export function OrderItemsInput({ taxRate, defaultItems, onTotalChange, compact 
 
             {/* 商品名 */}
             <div>
-              <label className="label">
-                商品名 <span className="text-gray-400 text-xs font-normal ml-1">（任意）</span>
+              <label className="label" htmlFor={nameId}>
+                商品名 {requireProductName ? <span className="text-red-500">*</span> : <span className="text-gray-400 text-xs font-normal ml-1">（任意）</span>}
               </label>
               <input
+                id={nameId}
                 type="text"
                 name="item_product_name"
                 aria-label={`商品 ${index + 1} の商品名`}
+                required={requireProductName}
+                pattern={requireProductName ? ".*\\S.*" : undefined}
+                onInvalid={() => setShowNameErrors(true)}
+                aria-invalid={nameMissing || undefined}
+                aria-describedby={nameMissing ? `${nameId}-error` : undefined}
                 value={item.product_name}
                 onChange={(e) => updateItem(index, "product_name", e.target.value)}
                 placeholder="例: スタンド花（2段）、花束"
-                className="input"
+                className={`input ${nameMissing ? "border-red-500" : ""}`}
               />
+              {nameMissing && <p id={`${nameId}-error`} role="alert" className="mt-1 text-sm text-red-600">商品名を選択または入力してください。</p>}
+              {productNamePresets.length > 0 && (
+                <div className="mt-2 space-y-2">
+                  <p className="text-xs text-gray-500">よく使う商品名から選べます。選んだ後も自由に変更できます。</p>
+                  <div className="flex flex-wrap gap-2" role="group" aria-label={`商品 ${index + 1} の商品名候補`}>
+                    {productNamePresets.map(name => (
+                      <button key={name} type="button" aria-pressed={item.product_name === name}
+                        onClick={() => updateItem(index, "product_name", name)}
+                        className={`min-h-9 rounded-lg border px-2.5 py-1.5 text-sm transition-colors ${item.product_name === name ? "border-brand-500 bg-brand-50 font-medium text-brand-800" : "border-gray-300 bg-white text-gray-700 hover:border-brand-400 hover:bg-brand-50"}`}>
+                        {name}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+              )}
             </div>
 
             {compact ? (

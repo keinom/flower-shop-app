@@ -26,6 +26,7 @@ import { SubmitButton } from "../src/components/ui/SubmitButton";
 import { DuplicateCustomerWarning } from "../src/components/admin/DuplicateCustomerWarning";
 import { CustomerCreateForm } from "../src/components/admin/CustomerCreateForm";
 import { AdminOrderFormClient } from "../src/components/admin/AdminOrderFormClient";
+import { OrderItemsInput } from "../src/components/admin/OrderItemsInput";
 import { DeleteOrderButton } from "../src/components/admin/DeleteOrderButton";
 import { DeleteInvoiceButton } from "../src/components/admin/DeleteInvoiceButton";
 import { DeleteTemplateButton } from "../src/components/admin/DeleteTemplateButton";
@@ -43,6 +44,18 @@ function t(name: string, fn: () => void) {
 }
 const root = join(__dirname, "..");
 const KEY = "11111111-2222-4333-8444-555555555555";
+
+t("新規注文用の商品名は必須で、候補ボタンは送信ボタンではない", () => {
+  const h = renderToStaticMarkup(<OrderItemsInput taxRate={10} requireProductName productNamePresets={["御祝鉢植"]} />);
+  assert.match(h, /<input(?=[^>]*name="item_product_name")[^>]*required=""/);
+  assert.match(h, /<button[^>]*type="button"[^>]*>御祝鉢植<\/button>/);
+  assert.doesNotMatch(h, /<input(?=[^>]*name="item_unit_price")[^>]*required=""/);
+});
+t("既存注文など従来の利用先は商品名なしの明細も編集可能", () => {
+  const h = renderToStaticMarkup(<OrderItemsInput taxRate={10} defaultItems={[{product_name:"", description:null, quantity:1, unit_price:3000}]} />);
+  assert.doesNotMatch(h, /<input(?=[^>]*name="item_product_name")[^>]*required=""/);
+  assert.match(h, /name="item_unit_price"[^>]*value="3000"/);
+});
 
 t("Enter は入力欄の誤送信を防ぎ、顧客選択・開閉・改行・送信は妨げない", () => {
   for (const [tagName, type, interactive, expected] of [

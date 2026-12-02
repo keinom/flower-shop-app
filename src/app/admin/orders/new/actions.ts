@@ -7,6 +7,7 @@ import { getStaffOrNull } from "@/lib/auth/staff";
 import { findIdByIdempotencyKey, isUniqueViolation, readIdempotencyKey } from "@/lib/idempotency";
 import { findDuplicateCustomers, type DuplicateCustomer } from "@/lib/customerDuplicates";
 import type { OrderType } from "@/types";
+import { getMissingProductNameError } from "@/lib/orderProductNames";
 
 export type CreateAdminOrderState = {
   error?: string;
@@ -98,15 +99,14 @@ export async function createAdminOrder(
   }
 
   // ── 商品明細を取得 ──
-  const itemProductNames = formData.getAll("item_product_name") as string[];
+  const itemProductNames = formData.getAll("item_product_name").map(value => typeof value === "string" ? value : "");
   const itemQuantities   = formData.getAll("item_quantity")     as string[];
   const itemUnitPrices   = formData.getAll("item_unit_price")   as string[];
   const itemDescriptions = formData.getAll("item_description")  as string[];
   const itemTaxRates     = formData.getAll("item_tax_rate")     as string[];
 
-  if (itemProductNames.length === 0) {
-    return { error: "商品を1つ以上入力してください" };
-  }
+  const productNameError = getMissingProductNameError(itemProductNames);
+  if (productNameError) return { error: productNameError };
 
   const orderItems = itemProductNames
     .map((name, i) => {
@@ -121,13 +121,7 @@ export async function createAdminOrder(
         unit_price:   isNaN(price)   ? 0  : Math.max(0, price),
         tax_rate:     isNaN(taxRate) ? 10 : taxRate,
       };
-    })
-    // 商品名・説明・単価がすべて空 (＋数量1) の完全空行のみ除外
-    .filter((item) => !(item.product_name === "" && !item.description && item.unit_price === 0));
-
-  if (orderItems.length === 0) {
-    return { error: "商品を1つ以上入力してください" };
-  }
+    });
 
   // ── 配送料明細を追加（任意）──
   const shippingEnabled   = formData.get("shipping_enabled") === "true";
