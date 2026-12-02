@@ -1,6 +1,7 @@
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { logout } from "@/app/login/actions";
+import { LogoutButton } from "@/components/ui/LogoutButton";
 import { NavTab } from "@/components/customer/NavTab";
 
 export default async function CustomerLayout({
@@ -45,12 +46,7 @@ export default async function CustomerLayout({
                 {customer?.name ?? profile?.display_name ?? user.email}
               </span>
               <form action={logout}>
-                <button
-                  type="submit"
-                  className="text-sm text-brand-200 hover:text-white transition-colors"
-                >
-                  ログアウト
-                </button>
+                <LogoutButton />
               </form>
             </div>
           </div>
