@@ -183,8 +183,45 @@ async function main() {
     for (const [k, v] of Object.entries({ idempotency_key: KEY, customer_type: "new", new_customer_name: "架空 太郎", delivery_name: "宛先" })) fd.set(k, v);
     fd.append("item_product_name", ""); fd.append("item_quantity", "1"); fd.append("item_unit_price", "0"); fd.append("item_description", ""); fd.append("item_tax_rate", "10");
     const r = await call(createAdminOrder, fd);
-    assert.equal(r.state.error, "商品を1つ以上入力してください");
+    assert.equal(r.state.error, "商品 1 の商品名を選択または入力してください");
     assert.equal(db.tables.customers.length, 0);
+  });
+  await t("商品名が空白だけなら、説明・単価・配送料があっても登録しない", async () => {
+    const fd = orderForm();
+    fd.set("item_product_name", " \t　 ");
+    fd.set("item_description", "白系");
+    fd.set("shipping_enabled", "true");
+    fd.set("shipping_item_name", "配送料（ヤマト運輸）");
+    fd.set("shipping_unit_price", "1000");
+    const r = await call(createAdminOrder, fd);
+    assert.equal(r.state.error, "商品 1 の商品名を選択または入力してください");
+    assert.equal(db.tables.customers.length + db.tables.orders.length + db.tables.order_items.length, 0);
+  });
+  await t("2件目の商品名が空なら行番号を示し、明細を黙って削除しない", async () => {
+    const fd = orderForm();
+    fd.append("item_product_name", "");
+    fd.append("item_quantity", "1");
+    fd.append("item_unit_price", "0");
+    const r = await call(createAdminOrder, fd);
+    assert.equal(r.state.error, "商品 2 の商品名を選択または入力してください");
+    assert.equal(db.tables.customers.length + db.tables.orders.length, 0);
+  });
+  await t("商品名があれば単価・説明なしで登録でき、自由入力もそのまま保存", async () => {
+    const fd = orderForm();
+    fd.set("item_product_name", " 御祝鉢植（胡蝶蘭・白） ");
+    fd.set("item_unit_price", "");
+    const r = await call(createAdminOrder, fd);
+    assert.ok(r.redirect);
+    assert.equal(db.tables.order_items[0].product_name, "御祝鉢植（胡蝶蘭・白）");
+    assert.equal(db.tables.order_items[0].unit_price, 0);
+    assert.equal(db.tables.order_items[0].description, null);
+  });
+  await t("商品名フィールドが送られていない場合も、顧客作成前に拒否", async () => {
+    const fd = orderForm();
+    fd.delete("item_product_name");
+    const r = await call(createAdminOrder, fd);
+    assert.equal(r.state.error, "商品名を1つ以上選択または入力してください");
+    assert.equal(db.tables.customers.length + db.tables.orders.length, 0);
   });
   await t("重複警告: 顧客も注文も作成されない → それでも登録で顧客 1・注文 1", async () => {
     db.tables.customers.push({ id: "c-exist", name: "架空　花子", phone: null, email: null, postal_code: null, address: null, idempotency_key: null });

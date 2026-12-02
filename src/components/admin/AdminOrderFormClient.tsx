@@ -7,6 +7,7 @@ import { AutoGrowTextarea } from "@/components/ui/AutoGrowTextarea";
 import { useState, useRef, useEffect, useActionState } from "react";
 import Link from "next/link";
 import { ORDER_PURPOSES } from "@/lib/constants";
+import { ORDER_PRODUCT_NAME_PRESETS } from "@/lib/orderProductNames";
 import { DeliveryTimeInput } from "@/components/ui/DeliveryTimeInput";
 import { OrderTypeSelector } from "@/components/ui/OrderTypeSelector";
 import { createAdminOrder, type CreateAdminOrderState } from "@/app/admin/orders/new/actions";
@@ -473,9 +474,11 @@ export function AdminOrderFormClient({ customers, today, taxRate, presetCustomer
           3. 商品情報 <span className="text-red-500">*</span>
         </h3>
         <p id="order-items-help" className="text-sm leading-relaxed text-gray-600">
-          1件以上入力してください。商品名・説明・単価（1円以上）のいずれかが必要です。
+          商品名を選択または入力してください。単価・説明は後から追加できます。
         </p>
-        <OrderItemsInput compact taxRate={taxRate} defaultItems={copyDefaults?.items} onTotalChange={setItemsTotal} />
+        <OrderItemsInput compact requireProductName
+          productNamePresets={orderType === "生け込み" ? ["生け込み", ...ORDER_PRODUCT_NAME_PRESETS] : ORDER_PRODUCT_NAME_PRESETS}
+          taxRate={taxRate} defaultItems={copyDefaults?.items} onTotalChange={setItemsTotal} />
       </section>
       </section>
 
